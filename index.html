@@ -16,19 +16,47 @@
   --panel:#131020;
   --purple:#a879ff;
   --pink:#e69bfa;
-  --muted:#a49bb5;
+  --muted:#e0d8e9;
   --green:#62e6a5;
   --red:#ff747e;
 }
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+
 body{
  margin:0;
  background:var(--bg);
  color:white;
  font-family:Inter,Arial,sans-serif;
+ position:relative;
+ isolation:isolate;
 }
+
+/* =====================================
+   SOLITARIANS BACKGROUND
+   ===================================== */
+
+body::before{
+ content:"";
+ position:fixed;
+ inset:-12px;
+ z-index:-1;
+ background:
+  linear-gradient(
+   rgba(9,7,17,0.48),
+   rgba(9,7,17,0.62)
+  ),
+  url("solitarians-background.jpg");
+
+ background-size:cover;
+ background-position:center center;
+ background-repeat:no-repeat;
+
+ filter:blur(4px);
+ transform:scale(1.02);
+}
+
 a{color:inherit;text-decoration:none}
 button{font-family:inherit;cursor:pointer}
 
@@ -38,8 +66,8 @@ nav{
  display:flex;
  align-items:center;
  justify-content:space-between;
- border-bottom:1px solid #ffffff12;
- background:#090711ef;
+ border-bottom:1px solid #ffffff20;
+ background:rgba(9,7,17,0.72);
  position:sticky;
  top:0;
  z-index:5;
@@ -86,43 +114,52 @@ nav{
  display:flex;
  align-items:center;
  background:
- radial-gradient(ellipse at 75% 35%,#7339a52b,transparent 50%),
- radial-gradient(ellipse at 20% 90%,#b34c9d17,transparent 45%);
+  linear-gradient(
+   90deg,
+   rgba(9,7,17,0.35),
+   rgba(9,7,17,0.05)
+  );
 }
+
 .hero-content{max-width:760px}
 
 .eyebrow{
- color:#d4adff;
+ color:#e3caff;
  font-size:11px;
  letter-spacing:4px;
  font-weight:800;
 }
+
 h1{
  font-size:clamp(55px,10vw,105px);
  line-height:.96;
  letter-spacing:-6px;
  margin:25px 0;
 }
+
 h1 span{
  background:linear-gradient(90deg,#c8a0ff,#e8b3ef);
  -webkit-background-clip:text;
  color:transparent;
 }
+
 .hero p{
- color:var(--muted);
+ color:#e0d8e9;
  line-height:1.9;
  max-width:510px;
  font-size:14px;
 }
+
 .actions{
  display:flex;
  gap:13px;
  margin-top:30px;
  flex-wrap:wrap;
 }
+
 .secondary{
- border:1px solid #ffffff25;
- background:#ffffff08;
+ border:1px solid #ffffff35;
+ background:#ffffff12;
  padding:12px 20px;
  border-radius:9px;
  font-size:12px;
@@ -130,7 +167,7 @@ h1 span{
  color:white;
  cursor:pointer;
 }
-.secondary:hover{background:#ffffff18}
+.secondary:hover{background:#ffffff25}
 
 .hero-status{
  display:flex;
@@ -139,12 +176,14 @@ h1 span{
  margin-top:40px;
  flex-wrap:wrap;
 }
+
 .status-dot{
  width:9px;
  height:9px;
  background:var(--purple);
  border-radius:50%;
 }
+
 .status-dot.online{background:var(--green)}
 .status-dot.offline{background:var(--red)}
 .status-dot.unknown{background:#c9a5ff}
@@ -153,19 +192,24 @@ h1 span{
  font-size:12px;
  font-weight:800;
 }
+
 .player-count{
- color:#d5b2ff;
+ color:#e1c8ff;
  font-size:12px;
 }
 
-section{padding:75px 7%}
+section{
+ padding:75px 7%;
+}
+
 .section-title{
  font-size:30px;
  letter-spacing:-1px;
  margin:0 0 10px;
 }
+
 .sub{
- color:var(--muted);
+ color:#e0d8e9;
  font-size:13px;
  line-height:1.8;
 }
@@ -176,25 +220,30 @@ section{padding:75px 7%}
  gap:17px;
  margin-top:30px;
 }
+
 .server-card{
- background:linear-gradient(145deg,#19132a,#100d19);
- border:1px solid #ffffff15;
+ background:rgba(19,16,32,0.82);
+ border:1px solid #ffffff25;
  border-radius:15px;
  padding:28px;
  min-width:0;
+ backdrop-filter:blur(12px);
 }
+
 .server-card small{
- color:#b99bdf;
+ color:#d5baff;
  letter-spacing:2px;
  font-weight:800;
 }
+
 .server-address{
  font-size:14px;
  font-weight:800;
- color:#d5b2ff;
+ color:#e1c8ff;
  overflow-wrap:anywhere;
  margin-top:20px;
 }
+
 .server-row{
  display:flex;
  align-items:center;
@@ -202,16 +251,19 @@ section{padding:75px 7%}
  gap:10px;
  margin-top:18px;
 }
+
 .server-row span{
- color:var(--muted);
+ color:#d0c6da;
  font-size:11px;
 }
+
 .server-row strong{
  font-size:13px;
 }
+
 .copy-btn{
- border:1px solid #ffffff20;
- background:#ffffff08;
+ border:1px solid #ffffff30;
+ background:#ffffff12;
  color:white;
  border-radius:7px;
  padding:9px 12px;
@@ -219,7 +271,8 @@ section{padding:75px 7%}
  font-weight:800;
  white-space:nowrap;
 }
-.copy-btn:hover{background:#ffffff20}
+
+.copy-btn:hover{background:#ffffff25}
 
 .cards{
  display:grid;
@@ -227,69 +280,100 @@ section{padding:75px 7%}
  gap:17px;
  margin-top:30px;
 }
+
 .card{
- background:linear-gradient(145deg,#19132a,#100d19);
- border:1px solid #ffffff12;
+ background:rgba(19,16,32,0.82);
+ border:1px solid #ffffff22;
  border-radius:15px;
  padding:25px;
  min-width:0;
+ backdrop-filter:blur(12px);
 }
+
 .card small{
- color:#b99bdf;
+ color:#d5baff;
  letter-spacing:2px;
  font-weight:800;
 }
+
 .card h3{
  font-size:19px;
  margin:15px 0 8px;
 }
+
 .card p{
- color:var(--muted);
+ color:#e0d8e9;
  font-size:12px;
  line-height:1.8;
 }
+
 .number{
  font-size:24px;
  font-weight:900;
- color:#d5b2ff;
+ color:#e1c8ff;
  overflow-wrap:anywhere;
 }
 
 .banner{
- background:linear-gradient(110deg,#291844,#171025);
- border:1px solid #ffffff15;
+ background:rgba(41,24,68,0.85);
+ border:1px solid #ffffff25;
  border-radius:18px;
  padding:35px;
  display:flex;
  justify-content:space-between;
  align-items:center;
  gap:20px;
+ backdrop-filter:blur(12px);
 }
+
 footer{
- border-top:1px solid #ffffff12;
+ border-top:1px solid #ffffff25;
  padding:35px 7%;
  display:flex;
  justify-content:space-between;
  gap:20px;
- color:var(--muted);
+ color:#e0d8e9;
  font-size:11px;
  flex-wrap:wrap;
+ background:rgba(9,7,17,0.45);
 }
+
 .notice{
- color:var(--muted);
+ color:#d0c6da;
  font-size:11px;
  margin-top:16px;
 }
 
 @media(max-width:700px){
  .links{display:none}
- .hero{min-height:560px;padding-top:80px}
+
+ .hero{
+  min-height:560px;
+  padding-top:80px;
+ }
+
  h1{letter-spacing:-3px}
- .cards,.server-box{grid-template-columns:1fr}
- .banner{align-items:flex-start;flex-direction:column}
+
+ .cards,.server-box{
+  grid-template-columns:1fr;
+ }
+
+ .banner{
+  align-items:flex-start;
+  flex-direction:column;
+ }
+
  section{padding:60px 6%}
  nav{padding:0 5%}
- .logo img{width:155px;max-height:58px}
+
+ .logo img{
+  width:155px;
+  max-height:58px;
+ }
+
+ body::before{
+  background-position:center center;
+ }
 }
 </style>
 </head>
@@ -315,7 +399,6 @@ footer{
 
 <main>
 
-<!-- HOME -->
 <section class="hero" id="home">
  <div class="hero-content">
 
@@ -337,13 +420,12 @@ footer{
    <a class="secondary" href="#leaderboards">EXPLORE NETWORK</a>
   </div>
 
-  <!-- SHARED SERVER STATUS -->
   <div class="hero-status">
    <span id="status-dot" class="status-dot unknown"></span>
    <span id="server-status" class="status-label">
     CHECKING SERVER...
    </span>
-   <span style="color:#ffffff35">|</span>
+   <span style="color:#ffffff70">|</span>
    <span class="player-count" id="player-count">
     -- PLAYERS ONLINE
    </span>
@@ -356,7 +438,6 @@ footer{
  </div>
 </section>
 
-<!-- SERVER CONNECTIONS -->
 <section id="servers">
 
  <div class="eyebrow">CONNECT WITH US</div>
@@ -367,7 +448,6 @@ footer{
 
  <div class="server-box">
 
-  <!-- JAVA CONNECTION -->
   <div class="server-card">
    <small>JAVA EDITION</small>
 
@@ -397,7 +477,6 @@ footer{
    </div>
   </div>
 
-  <!-- BEDROCK CONNECTION -->
   <div class="server-card">
    <small>BEDROCK EDITION</small>
 
@@ -430,7 +509,6 @@ footer{
  </div>
 </section>
 
-<!-- LEADERBOARDS -->
 <section id="leaderboards">
  <div class="eyebrow">COMPETITION</div>
  <h2 class="section-title">THE LEADERBOARDS</h2>
@@ -462,7 +540,6 @@ footer{
  </div>
 </section>
 
-<!-- PLAYERS -->
 <section id="players">
  <div class="eyebrow">COMMUNITY</div>
  <h2 class="section-title">PLAYER PROFILES</h2>
@@ -476,7 +553,6 @@ footer{
  </div>
 </section>
 
-<!-- STORE -->
 <section id="store">
  <div class="eyebrow">EXCLUSIVE REWARDS</div>
  <h2 class="section-title">THE SERVER STORE</h2>
@@ -490,7 +566,6 @@ footer{
  </div>
 </section>
 
-<!-- NEWS -->
 <section id="news">
  <div class="eyebrow">WHAT'S HAPPENING</div>
  <h2 class="section-title">LATEST NEWS</h2>
@@ -505,7 +580,6 @@ footer{
  </div>
 </section>
 
-<!-- JOIN -->
 <section id="join">
  <div class="banner">
   <div>
@@ -532,18 +606,10 @@ footer{
 
 <script>
 
-// ======================================
-// SOLITARIANS SERVER CONFIGURATION
-// ======================================
-
 const SERVER = {
  host: "soliangels.srein.fun",
  port: 25595
 };
-
-// ======================================
-// SHARED SERVER STATUS
-// ======================================
 
 async function refreshServerStatus() {
 
@@ -615,10 +681,6 @@ async function refreshServerStatus() {
 
 }
 
-// ======================================
-// COPY SERVER INFORMATION
-// ======================================
-
 async function copyText(value) {
 
  try {
@@ -633,10 +695,6 @@ async function copyText(value) {
  }
 
 }
-
-// ======================================
-// AUTOMATIC REFRESH
-// ======================================
 
 refreshServerStatus();
 
