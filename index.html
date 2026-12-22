@@ -6,6 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090711">
 <title>SOLITARIANS | Minecraft Network</title>
+<meta name="description" content="Official SOLITARIANS Minecraft Network. Your world. Your legacy.">
+
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
@@ -15,139 +17,427 @@
   --purple:#a879ff;
   --pink:#e69bfa;
   --muted:#a49bb5;
+  --green:#62e6a5;
+  --red:#ff747e;
 }
+
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
- margin:0;background:var(--bg);color:white;
+ margin:0;
+ background:var(--bg);
+ color:white;
  font-family:Inter,Arial,sans-serif;
 }
 a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+
 nav{
- height:76px;padding:0 7%;display:flex;
- align-items:center;justify-content:space-between;
+ min-height:76px;
+ padding:0 7%;
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
  border-bottom:1px solid #ffffff12;
- background:#090711eF;position:sticky;top:0;z-index:5;
+ background:#090711ef;
+ position:sticky;
+ top:0;
+ z-index:5;
  backdrop-filter:blur(15px);
 }
-.logo{font-size:20px;font-weight:900;letter-spacing:2px}
-.logo span{color:var(--purple)}
-.links{display:flex;gap:28px;font-size:13px;color:var(--muted)}
+
+.logo{
+ display:flex;
+ align-items:center;
+ flex-shrink:0;
+}
+
+.logo img{
+ display:block;
+ width:190px;
+ max-height:65px;
+ height:auto;
+ object-fit:contain;
+}
+
+.links{
+ display:flex;
+ gap:28px;
+ font-size:13px;
+ color:var(--muted);
+}
 .links a:hover{color:white}
+
 .join{
  background:linear-gradient(110deg,#8051d9,#c17bfa);
- padding:12px 20px;border-radius:9px;
- font-weight:800;font-size:12px;border:0;color:white;
+ padding:12px 20px;
+ border-radius:9px;
+ font-weight:800;
+ font-size:12px;
+ border:0;
+ color:white;
  cursor:pointer;
 }
+.join:hover{filter:brightness(1.15)}
+
 .hero{
- min-height:610px;padding:100px 7%;
- display:flex;align-items:center;
+ min-height:610px;
+ padding:100px 7%;
+ display:flex;
+ align-items:center;
  background:
  radial-gradient(ellipse at 75% 35%,#7339a52b,transparent 50%),
  radial-gradient(ellipse at 20% 90%,#b34c9d17,transparent 45%);
 }
 .hero-content{max-width:760px}
+
 .eyebrow{
- color:#d4adff;font-size:11px;letter-spacing:4px;
+ color:#d4adff;
+ font-size:11px;
+ letter-spacing:4px;
  font-weight:800;
 }
 h1{
  font-size:clamp(55px,10vw,105px);
- line-height:.96;letter-spacing:-6px;
+ line-height:.96;
+ letter-spacing:-6px;
  margin:25px 0;
 }
 h1 span{
  background:linear-gradient(90deg,#c8a0ff,#e8b3ef);
- -webkit-background-clip:text;color:transparent;
+ -webkit-background-clip:text;
+ color:transparent;
 }
-.hero p{color:var(--muted);line-height:1.9;max-width:510px;font-size:14px}
-.actions{display:flex;gap:13px;margin-top:30px;flex-wrap:wrap}
+.hero p{
+ color:var(--muted);
+ line-height:1.9;
+ max-width:510px;
+ font-size:14px;
+}
+.actions{
+ display:flex;
+ gap:13px;
+ margin-top:30px;
+ flex-wrap:wrap;
+}
 .secondary{
- border:1px solid #ffffff25;background:#ffffff08;
- padding:12px 20px;border-radius:9px;
- font-size:12px;font-weight:700;color:white;cursor:pointer;
+ border:1px solid #ffffff25;
+ background:#ffffff08;
+ padding:12px 20px;
+ border-radius:9px;
+ font-size:12px;
+ font-weight:700;
+ color:white;
+ cursor:pointer;
 }
-.status{
- display:flex;gap:10px;align-items:center;
- margin-top:50px;color:var(--muted);font-size:12px;
+.secondary:hover{background:#ffffff18}
+
+.hero-status{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ margin-top:40px;
+ flex-wrap:wrap;
 }
-.dot{height:8px;width:8px;background:#a879ff;border-radius:50%}
+.status-dot{
+ width:9px;
+ height:9px;
+ background:var(--purple);
+ border-radius:50%;
+}
+.status-dot.online{background:var(--green)}
+.status-dot.offline{background:var(--red)}
+.status-dot.unknown{background:#c9a5ff}
+
+.status-label{
+ font-size:12px;
+ font-weight:800;
+}
+.player-count{
+ color:#d5b2ff;
+ font-size:12px;
+}
+
 section{padding:75px 7%}
-.section-title{font-size:30px;letter-spacing:-1px;margin:0 0 10px}
-.sub{color:var(--muted);font-size:13px;line-height:1.8}
+.section-title{
+ font-size:30px;
+ letter-spacing:-1px;
+ margin:0 0 10px;
+}
+.sub{
+ color:var(--muted);
+ font-size:13px;
+ line-height:1.8;
+}
+
+.server-box{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:17px;
+ margin-top:30px;
+}
+.server-card{
+ background:linear-gradient(145deg,#19132a,#100d19);
+ border:1px solid #ffffff15;
+ border-radius:15px;
+ padding:28px;
+ min-width:0;
+}
+.server-card small{
+ color:#b99bdf;
+ letter-spacing:2px;
+ font-weight:800;
+}
+.server-address{
+ font-size:14px;
+ font-weight:800;
+ color:#d5b2ff;
+ overflow-wrap:anywhere;
+ margin-top:20px;
+}
+.server-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:10px;
+ margin-top:18px;
+}
+.server-row span{
+ color:var(--muted);
+ font-size:11px;
+}
+.server-row strong{
+ font-size:13px;
+}
+.copy-btn{
+ border:1px solid #ffffff20;
+ background:#ffffff08;
+ color:white;
+ border-radius:7px;
+ padding:9px 12px;
+ font-size:10px;
+ font-weight:800;
+ white-space:nowrap;
+}
+.copy-btn:hover{background:#ffffff20}
+
 .cards{
- display:grid;grid-template-columns:repeat(3,1fr);
- gap:17px;margin-top:30px;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:17px;
+ margin-top:30px;
 }
 .card{
  background:linear-gradient(145deg,#19132a,#100d19);
- border:1px solid #ffffff12;border-radius:15px;padding:25px;
+ border:1px solid #ffffff12;
+ border-radius:15px;
+ padding:25px;
+ min-width:0;
 }
-.card small{color:#b99bdf;letter-spacing:2px;font-weight:800}
-.card h3{font-size:19px;margin:15px 0 8px}
-.card p{color:var(--muted);font-size:12px;line-height:1.8}
-.number{font-size:30px;font-weight:900;color:#d5b2ff}
+.card small{
+ color:#b99bdf;
+ letter-spacing:2px;
+ font-weight:800;
+}
+.card h3{
+ font-size:19px;
+ margin:15px 0 8px;
+}
+.card p{
+ color:var(--muted);
+ font-size:12px;
+ line-height:1.8;
+}
+.number{
+ font-size:24px;
+ font-weight:900;
+ color:#d5b2ff;
+ overflow-wrap:anywhere;
+}
+
 .banner{
  background:linear-gradient(110deg,#291844,#171025);
- border:1px solid #ffffff15;border-radius:18px;
- padding:35px;display:flex;justify-content:space-between;
- align-items:center;gap:20px;
+ border:1px solid #ffffff15;
+ border-radius:18px;
+ padding:35px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:20px;
 }
 footer{
- border-top:1px solid #ffffff12;padding:35px 7%;
- display:flex;justify-content:space-between;gap:20px;
- color:var(--muted);font-size:11px;flex-wrap:wrap;
+ border-top:1px solid #ffffff12;
+ padding:35px 7%;
+ display:flex;
+ justify-content:space-between;
+ gap:20px;
+ color:var(--muted);
+ font-size:11px;
+ flex-wrap:wrap;
 }
+.notice{
+ color:var(--muted);
+ font-size:11px;
+ margin-top:16px;
+}
+
 @media(max-width:700px){
  .links{display:none}
  .hero{min-height:560px;padding-top:80px}
  h1{letter-spacing:-3px}
- .cards{grid-template-columns:1fr}
+ .cards,.server-box{grid-template-columns:1fr}
  .banner{align-items:flex-start;flex-direction:column}
  section{padding:60px 6%}
+ nav{padding:0 5%}
+ .logo img{width:155px;max-height:58px}
 }
 </style>
 </head>
+
 <body>
 
 <nav>
- <a class="logo" href="#">SOLI<span>TARIANS</span></a>
+ <a class="logo" href="#home">
+  <img src="solitarians-logo.png" alt="SOLITARIANS Season VIII">
+ </a>
+
  <div class="links">
   <a href="#home">Home</a>
+  <a href="#servers">Servers</a>
   <a href="#leaderboards">Leaderboards</a>
   <a href="#players">Players</a>
   <a href="#store">Store</a>
   <a href="#news">News</a>
  </div>
- <a class="join" href="#join">PLAY NOW</a>
+
+ <a class="join" href="#servers">PLAY NOW</a>
 </nav>
 
 <main>
+
+<!-- HOME -->
 <section class="hero" id="home">
  <div class="hero-content">
-  <div class="eyebrow">✦ WELCOME TO SEASON VII ✦</div>
-  <h1>YOUR WORLD.<br><span>YOUR LEGACY.</span></h1>
+
+  <div class="eyebrow">✦ WELCOME TO SOLITARIANS ✦</div>
+
+  <h1>
+   YOUR WORLD.<br>
+   <span>YOUR LEGACY.</span>
+  </h1>
+
   <p>
    Enter the world of SOLITARIANS.
    Build your legacy, challenge other players,
    earn rewards and become part of our community.
   </p>
+
   <div class="actions">
-   <a class="join" href="#join">JOIN THE SERVER →</a>
+   <a class="join" href="#servers">JOIN THE SERVER →</a>
    <a class="secondary" href="#leaderboards">EXPLORE NETWORK</a>
   </div>
-  <div class="status">
-   <span class="dot"></span>
-   SERVER STATUS: LIVE DATA COMING SOON
+
+  <!-- SHARED SERVER STATUS -->
+  <div class="hero-status">
+   <span id="status-dot" class="status-dot unknown"></span>
+   <span id="server-status" class="status-label">
+    CHECKING SERVER...
+   </span>
+   <span style="color:#ffffff35">|</span>
+   <span class="player-count" id="player-count">
+    -- PLAYERS ONLINE
+   </span>
   </div>
+
+  <p class="notice" id="status-updated">
+   Checking server information...
+  </p>
+
  </div>
 </section>
 
+<!-- SERVER CONNECTIONS -->
+<section id="servers">
+
+ <div class="eyebrow">CONNECT WITH US</div>
+ <h2 class="section-title">JOIN THE NETWORK</h2>
+ <p class="sub">
+  One community. Two editions. Choose your platform.
+ </p>
+
+ <div class="server-box">
+
+  <!-- JAVA CONNECTION -->
+  <div class="server-card">
+   <small>JAVA EDITION</small>
+
+   <div class="server-address">
+    soliangels.srein.fun
+   </div>
+
+   <div class="server-row">
+    <span>PORT</span>
+    <strong>25595</strong>
+   </div>
+
+   <div class="server-row">
+    <span>SERVER ADDRESS</span>
+    <button class="copy-btn"
+     onclick="copyText('soliangels.srein.fun')">
+     COPY IP
+    </button>
+   </div>
+
+   <div class="server-row">
+    <span>SERVER PORT</span>
+    <button class="copy-btn"
+     onclick="copyText('25595')">
+     COPY PORT
+    </button>
+   </div>
+  </div>
+
+  <!-- BEDROCK CONNECTION -->
+  <div class="server-card">
+   <small>BEDROCK EDITION</small>
+
+   <div class="server-address">
+    soliangelspe.srein.xyz
+   </div>
+
+   <div class="server-row">
+    <span>PORT</span>
+    <strong>25667</strong>
+   </div>
+
+   <div class="server-row">
+    <span>SERVER ADDRESS</span>
+    <button class="copy-btn"
+     onclick="copyText('soliangelspe.srein.xyz')">
+     COPY IP
+    </button>
+   </div>
+
+   <div class="server-row">
+    <span>SERVER PORT</span>
+    <button class="copy-btn"
+     onclick="copyText('25667')">
+     COPY PORT
+    </button>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<!-- LEADERBOARDS -->
 <section id="leaderboards">
  <div class="eyebrow">COMPETITION</div>
  <h2 class="section-title">THE LEADERBOARDS</h2>
- <p class="sub">Compete, climb the rankings and make your mark.</p>
+ <p class="sub">
+  Compete, climb the rankings and make your mark.
+ </p>
+
  <div class="cards">
   <div class="card">
    <small>01 / ECONOMY</small>
@@ -155,12 +445,14 @@ footer{
    <p>Discover the richest players in Solitarians.</p>
    <div class="number">COMING SOON</div>
   </div>
+
   <div class="card">
    <small>02 / COMBAT</small>
    <h3>Top Kills</h3>
    <p>See the players dominating the battlefield.</p>
    <div class="number">COMING SOON</div>
   </div>
+
   <div class="card">
    <small>03 / SKILL</small>
    <h3>Top ELO</h3>
@@ -170,67 +462,187 @@ footer{
  </div>
 </section>
 
+<!-- PLAYERS -->
 <section id="players">
  <div class="eyebrow">COMMUNITY</div>
  <h2 class="section-title">PLAYER PROFILES</h2>
- <p class="sub">Every player has a story. Every player has a legacy.</p>
+ <p class="sub">
+  Every player has a story. Every player has a legacy.
+ </p>
+
  <div class="card">
   <h3>YOUR JOURNEY STARTS HERE.</h3>
   <p>Player profiles and statistics will be available here soon.</p>
  </div>
 </section>
 
+<!-- STORE -->
 <section id="store">
  <div class="eyebrow">EXCLUSIVE REWARDS</div>
  <h2 class="section-title">THE SERVER STORE</h2>
- <p class="sub">Discover exclusive Solitarians rewards and cosmetics.</p>
+ <p class="sub">
+  Discover exclusive Solitarians rewards and cosmetics.
+ </p>
+
  <div class="card">
   <h3>UPGRADE YOUR EXPERIENCE.</h3>
   <p>Our official store is currently being prepared.</p>
  </div>
 </section>
 
+<!-- NEWS -->
 <section id="news">
  <div class="eyebrow">WHAT'S HAPPENING</div>
  <h2 class="section-title">LATEST NEWS</h2>
- <p class="sub">Updates, events and announcements from Solitarians.</p>
+ <p class="sub">
+  Updates, events and announcements from Solitarians.
+ </p>
+
  <div class="card">
-  <small>SEASON VII</small>
+  <small>COMMUNITY NEWS</small>
   <h3>WELCOME TO SOLITARIANS</h3>
   <p>New adventures await. Stay tuned for upcoming announcements.</p>
  </div>
 </section>
 
+<!-- JOIN -->
 <section id="join">
  <div class="banner">
   <div>
    <div class="eyebrow">YOUR ADVENTURE AWAITS</div>
    <h2>READY TO JOIN?</h2>
-   <p class="sub">Become part of the Solitarians community.</p>
+   <p class="sub">
+    Become part of the Solitarians community.
+   </p>
   </div>
-  <button class="join" onclick="copyIP()">COPY SERVER IP</button>
+
+  <a class="join" href="#servers">
+   CHOOSE YOUR EDITION
+  </a>
  </div>
 </section>
+
 </main>
 
 <footer>
  <div><b>SOLITARIANS</b> · YOUR WORLD. YOUR LEGACY.</div>
- <div>OFFICIAL MINECRAFT NETWORK · SEASON VII</div>
+ <div>OFFICIAL MINECRAFT NETWORK</div>
  <div>© 2026 SOLITARIANS</div>
 </footer>
 
 <script>
-const SERVER_IP = "YOUR_SERVER_IP";
 
-function copyIP(){
- if(SERVER_IP === "YOUR_SERVER_IP"){
-  alert("Server IP will be added soon!");
-  return;
+// ======================================
+// SOLITARIANS SERVER CONFIGURATION
+// ======================================
+
+const SERVER = {
+ host: "soliangels.srein.fun",
+ port: 25595
+};
+
+// ======================================
+// SHARED SERVER STATUS
+// ======================================
+
+async function refreshServerStatus() {
+
+ const status = document.getElementById("server-status");
+ const count = document.getElementById("player-count");
+ const dot = document.getElementById("status-dot");
+ const updated = document.getElementById("status-updated");
+
+ try {
+
+  const address = SERVER.host + ":" + SERVER.port;
+
+  const endpoint =
+   "https://api.mcsrvstat.us/3/" +
+   encodeURIComponent(address);
+
+  const response = await fetch(endpoint, {
+   cache: "no-store",
+   signal: AbortSignal.timeout(10000)
+  });
+
+  if (!response.ok) {
+   throw new Error("API unavailable");
+  }
+
+  const data = await response.json();
+
+  if (data.online === true) {
+
+   const online = Number(data.players?.online ?? 0);
+
+   status.textContent = "ONLINE";
+   status.style.color = "#62e6a5";
+
+   dot.className = "status-dot online";
+
+   count.textContent =
+    online + (online === 1 ? " PLAYER ONLINE" : " PLAYERS ONLINE");
+
+  } else if (data.online === false) {
+
+   status.textContent = "OFFLINE";
+   status.style.color = "#ff747e";
+
+   dot.className = "status-dot offline";
+   count.textContent = "0 PLAYERS ONLINE";
+
+  } else {
+
+   throw new Error("Invalid response");
+
+  }
+
+  updated.textContent =
+   "Last updated: " + new Date().toLocaleTimeString();
+
+ } catch (error) {
+
+  status.textContent = "STATUS UNAVAILABLE";
+  status.style.color = "#c9a5ff";
+
+  dot.className = "status-dot unknown";
+  count.textContent = "-- PLAYERS ONLINE";
+
+  updated.textContent =
+   "Unable to retrieve server information. Retrying soon.";
+
  }
- navigator.clipboard.writeText(SERVER_IP)
-  .then(()=>alert("Server IP copied!"))
-  .catch(()=>alert("Please copy the server IP manually."));
+
 }
+
+// ======================================
+// COPY SERVER INFORMATION
+// ======================================
+
+async function copyText(value) {
+
+ try {
+
+  await navigator.clipboard.writeText(value);
+  alert("Copied successfully: " + value);
+
+ } catch (error) {
+
+  prompt("Copy server information:", value);
+
+ }
+
+}
+
+// ======================================
+// AUTOMATIC REFRESH
+// ======================================
+
+refreshServerStatus();
+
+setInterval(refreshServerStatus, 60000);
+
 </script>
+
 </body>
 </html>
