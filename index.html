@@ -33,10 +33,6 @@ body{
  isolation:isolate;
 }
 
-/* =====================================
-   SOLITARIANS BACKGROUND
-   ===================================== */
-
 body::before{
  content:"";
  position:fixed;
@@ -48,11 +44,9 @@ body::before{
    rgba(9,7,17,0.62)
   ),
   url("solitarians-background.jpg");
-
  background-size:cover;
  background-position:center center;
  background-repeat:no-repeat;
-
  filter:blur(4px);
  transform:scale(1.02);
 }
@@ -94,6 +88,7 @@ nav{
  font-size:13px;
  color:var(--muted);
 }
+
 .links a:hover{color:white}
 
 .join{
@@ -106,6 +101,7 @@ nav{
  color:white;
  cursor:pointer;
 }
+
 .join:hover{filter:brightness(1.15)}
 
 .hero{
@@ -167,6 +163,7 @@ h1 span{
  color:white;
  cursor:pointer;
 }
+
 .secondary:hover{background:#ffffff25}
 
 .hero-status{
@@ -198,9 +195,7 @@ h1 span{
  font-size:12px;
 }
 
-section{
- padding:75px 7%;
-}
+section{padding:75px 7%}
 
 .section-title{
  font-size:30px;
@@ -257,9 +252,7 @@ section{
  font-size:11px;
 }
 
-.server-row strong{
- font-size:13px;
-}
+.server-row strong{font-size:13px}
 
 .copy-btn{
  border:1px solid #ffffff30;
@@ -344,6 +337,134 @@ footer{
  margin-top:16px;
 }
 
+/* LIVE SOLITARIANS LEADERBOARDS */
+
+.leaderboard-grid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px;
+ margin-top:30px;
+}
+
+.leaderboard-card{
+ background:rgba(19,16,32,.88);
+ border:1px solid #ffffff25;
+ border-radius:17px;
+ padding:24px;
+ min-width:0;
+ backdrop-filter:blur(12px);
+}
+
+.leaderboard-heading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin-bottom:18px;
+}
+
+.leaderboard-heading small{
+ color:#d5baff;
+ letter-spacing:2px;
+ font-weight:800;
+ font-size:10px;
+}
+
+.live-tag{
+ color:#75edb2;
+ border:1px solid #75edb255;
+ background:#75edb211;
+ border-radius:20px;
+ padding:5px 9px;
+ font-size:9px;
+ font-weight:900;
+ letter-spacing:1px;
+}
+
+.rank-list{display:grid;gap:9px}
+
+.rank-row{
+ display:grid;
+ grid-template-columns:30px 38px minmax(0,1fr) auto;
+ align-items:center;
+ gap:11px;
+ padding:9px 11px;
+ border:1px solid #ffffff12;
+ border-radius:11px;
+ background:#ffffff08;
+ min-width:0;
+}
+
+.rank-row:nth-child(1){
+ background:linear-gradient(100deg,#a879ff25,#e69bfa12);
+ border-color:#c69aff55;
+}
+
+.rank-number{
+ color:#cdb0ff;
+ font-weight:900;
+ font-size:13px;
+ text-align:center;
+}
+
+.rank-row:nth-child(1) .rank-number{color:#ffd879}
+.rank-row:nth-child(2) .rank-number{color:#d8e1ed}
+.rank-row:nth-child(3) .rank-number{color:#e8a878}
+
+.player-head{
+ width:38px;
+ height:38px;
+ image-rendering:pixelated;
+ border-radius:8px;
+ background:#ffffff12;
+ object-fit:cover;
+}
+
+.rank-player{min-width:0}
+
+.rank-name{
+ font-size:12px;
+ font-weight:800;
+ overflow:hidden;
+ text-overflow:ellipsis;
+ white-space:nowrap;
+}
+
+.rank-label{
+ color:#a99db9;
+ font-size:9px;
+ margin-top:3px;
+}
+
+.rank-value{
+ color:#e4caff;
+ font-size:12px;
+ font-weight:900;
+ text-align:right;
+ white-space:nowrap;
+}
+
+.leaderboard-loading,
+.leaderboard-error{
+ color:#cfc2dc;
+ font-size:12px;
+ padding:18px 4px;
+}
+
+.elo-card{
+ margin-top:20px;
+ text-align:center;
+ padding:27px;
+}
+
+.elo-card .number{font-size:19px}
+
+.leaderboard-updated{
+ color:#a99db9;
+ font-size:10px;
+ margin-top:15px;
+}
+
 @media(max-width:700px){
  .links{display:none}
 
@@ -358,6 +479,9 @@ footer{
   grid-template-columns:1fr;
  }
 
+ .leaderboard-grid{grid-template-columns:1fr}
+ .leaderboard-card{padding:18px}
+
  .banner{
   align-items:flex-start;
   flex-direction:column;
@@ -371,9 +495,7 @@ footer{
   max-height:58px;
  }
 
- body::before{
-  background-position:center center;
- }
+ body::before{background-position:center center}
 }
 </style>
 </head>
@@ -422,13 +544,9 @@ footer{
 
   <div class="hero-status">
    <span id="status-dot" class="status-dot unknown"></span>
-   <span id="server-status" class="status-label">
-    CHECKING SERVER...
-   </span>
+   <span id="server-status" class="status-label">CHECKING SERVER...</span>
    <span style="color:#ffffff70">|</span>
-   <span class="player-count" id="player-count">
-    -- PLAYERS ONLINE
-   </span>
+   <span class="player-count" id="player-count">-- PLAYERS ONLINE</span>
   </div>
 
   <p class="notice" id="status-updated">
@@ -516,27 +634,51 @@ footer{
   Compete, climb the rankings and make your mark.
  </p>
 
- <div class="cards">
-  <div class="card">
-   <small>01 / ECONOMY</small>
-   <h3>Top Shards</h3>
-   <p>Discover the richest players in Solitarians.</p>
-   <div class="number">COMING SOON</div>
+ <div class="leaderboard-grid">
+
+  <div class="leaderboard-card">
+   <div class="leaderboard-heading">
+    <div>
+     <small>01 / ECONOMY</small>
+     <h3 style="margin:9px 0 0">Top Shards</h3>
+    </div>
+    <span class="live-tag">● LIVE</span>
+   </div>
+
+   <div id="shards-list" class="rank-list">
+    <div class="leaderboard-loading">Loading Top Shards...</div>
+   </div>
+
+   <div class="leaderboard-updated" id="shards-updated">
+    Updating leaderboard...
+   </div>
   </div>
 
-  <div class="card">
-   <small>02 / COMBAT</small>
-   <h3>Top Kills</h3>
-   <p>See the players dominating the battlefield.</p>
-   <div class="number">COMING SOON</div>
+  <div class="leaderboard-card">
+   <div class="leaderboard-heading">
+    <div>
+     <small>02 / COMBAT</small>
+     <h3 style="margin:9px 0 0">Top Kills</h3>
+    </div>
+    <span class="live-tag">● LIVE</span>
+   </div>
+
+   <div id="kills-list" class="rank-list">
+    <div class="leaderboard-loading">Loading Top Kills...</div>
+   </div>
+
+   <div class="leaderboard-updated" id="kills-updated">
+    Updating leaderboard...
+   </div>
   </div>
 
-  <div class="card">
-   <small>03 / SKILL</small>
-   <h3>Top ELO</h3>
-   <p>Find the best competitive players.</p>
-   <div class="number">COMING SOON</div>
-  </div>
+ </div>
+
+ <div class="leaderboard-card elo-card">
+  <small>03 / SKILL</small>
+  <h3>Top ELO</h3>
+  <p>Find the best competitive players.</p>
+  <div class="number">COMING SOON</div>
  </div>
 </section>
 
@@ -658,9 +800,7 @@ async function refreshServerStatus() {
    count.textContent = "0 PLAYERS ONLINE";
 
   } else {
-
    throw new Error("Invalid response");
-
   }
 
   updated.textContent =
@@ -684,20 +824,179 @@ async function refreshServerStatus() {
 async function copyText(value) {
 
  try {
-
   await navigator.clipboard.writeText(value);
   alert("Copied successfully: " + value);
+ } catch (error) {
+  prompt("Copy server information:", value);
+ }
+
+}
+
+/* =====================================
+   SOLITARIANS LIVE LEADERBOARD API
+   ===================================== */
+
+const LEADERBOARD_ENDPOINT = "/api/leaderboard";
+
+function formatLeaderboardValue(value, type) {
+
+ const number = Number(value || 0);
+
+ if (type === "shards") {
+  return number.toLocaleString("en-US") + " ✦";
+ }
+
+ return number.toLocaleString("en-US") +
+  (number === 1 ? " kill" : " kills");
+
+}
+
+function makeRankRow(player, type) {
+
+ const row = document.createElement("div");
+ row.className = "rank-row";
+
+ const rank = document.createElement("div");
+ rank.className = "rank-number";
+ rank.textContent = "#" + player.rank;
+
+ const head = document.createElement("img");
+ head.className = "player-head";
+ head.alt = player.name + " Minecraft face";
+ head.loading = "lazy";
+
+ head.src =
+  "https://mc-heads.net/avatar/" +
+  encodeURIComponent(player.name) +
+  "/64";
+
+ head.onerror = function () {
+  this.onerror = null;
+  this.src =
+   "https://minotar.net/helm/" +
+   encodeURIComponent(player.name) +
+   "/64.png";
+ };
+
+ const identity = document.createElement("div");
+ identity.className = "rank-player";
+
+ const name = document.createElement("div");
+ name.className = "rank-name";
+ name.textContent = player.name;
+
+ const label = document.createElement("div");
+ label.className = "rank-label";
+ label.textContent = "SOLITARIANS PLAYER";
+
+ identity.append(name, label);
+
+ const value = document.createElement("div");
+ value.className = "rank-value";
+ value.textContent = formatLeaderboardValue(player.value, type);
+
+ row.append(rank, head, identity, value);
+
+ return row;
+
+}
+
+function renderLeaderboard(elementId, players, type) {
+
+ const target = document.getElementById(elementId);
+ target.replaceChildren();
+
+ if (!Array.isArray(players) || players.length === 0) {
+
+  target.textContent = "No leaderboard entries available yet.";
+  target.className = "leaderboard-error";
+
+  return;
+
+ }
+
+ target.className = "rank-list";
+
+ players.slice(0, 10).forEach(player => {
+  target.appendChild(makeRankRow(player, type));
+ });
+
+}
+
+async function refreshLeaderboards() {
+
+ const shardsUpdated =
+  document.getElementById("shards-updated");
+
+ const killsUpdated =
+  document.getElementById("kills-updated");
+
+ try {
+
+  const response = await fetch(LEADERBOARD_ENDPOINT, {
+   cache: "no-store",
+   headers: {
+    "Accept": "application/json"
+   }
+  });
+
+  if (!response.ok) {
+   throw new Error("Leaderboard API returned " + response.status);
+  }
+
+  const data = await response.json();
+
+  renderLeaderboard(
+   "shards-list",
+   data.shards?.players,
+   "shards"
+  );
+
+  renderLeaderboard(
+   "kills-list",
+   data.kills?.players,
+   "kills"
+  );
+
+  const time = data.updated
+   ? new Date(data.updated).toLocaleTimeString()
+   : new Date().toLocaleTimeString();
+
+  shardsUpdated.textContent = "Last updated: " + time;
+  killsUpdated.textContent = "Last updated: " + time;
 
  } catch (error) {
 
-  prompt("Copy server information:", value);
+  console.error(
+   "Unable to load Solitarians leaderboards:",
+   error
+  );
+
+  for (const id of ["shards-list", "kills-list"]) {
+
+   const target = document.getElementById(id);
+
+   target.textContent =
+    "Leaderboard temporarily unavailable. Retrying...";
+
+   target.className = "leaderboard-error";
+
+  }
+
+  shardsUpdated.textContent =
+   "Waiting for leaderboard connection...";
+
+  killsUpdated.textContent =
+   "Waiting for leaderboard connection...";
 
  }
 
 }
 
-refreshServerStatus();
+refreshLeaderboards();
+setInterval(refreshLeaderboards, 30000);
 
+refreshServerStatus();
 setInterval(refreshServerStatus, 60000);
 
 </script>
