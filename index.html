@@ -8,7 +8,6 @@
 <title>SOLITARIANS | Minecraft Network</title>
 <meta name="description" content="Official SOLITARIANS Minecraft Network. Your world. Your legacy.">
 
-<!-- WEBSITE LOGO AND FAVICON -->
 <link rel="icon" type="image/png" href="/solitarians-logo.png">
 <link rel="shortcut icon" href="/solitarians-logo.png">
 <link rel="apple-touch-icon" href="/solitarians-logo.png">
@@ -44,10 +43,7 @@ body::before{
  inset:-12px;
  z-index:-1;
  background:
-  linear-gradient(
-   rgba(9,7,17,0.48),
-   rgba(9,7,17,0.62)
-  ),
+  linear-gradient(rgba(9,7,17,0.48),rgba(9,7,17,0.62)),
   url("solitarians-background.jpg");
  background-size:cover;
  background-position:center center;
@@ -73,11 +69,7 @@ nav{
  backdrop-filter:blur(15px);
 }
 
-.logo{
- display:flex;
- align-items:center;
- flex-shrink:0;
-}
+.logo{display:flex;align-items:center;flex-shrink:0}
 
 .logo img{
  display:block;
@@ -114,12 +106,7 @@ nav{
  padding:100px 7%;
  display:flex;
  align-items:center;
- background:
-  linear-gradient(
-   90deg,
-   rgba(9,7,17,0.35),
-   rgba(9,7,17,0.05)
-  );
+ background:linear-gradient(90deg,rgba(9,7,17,0.35),rgba(9,7,17,0.05));
 }
 
 .hero-content{max-width:760px}
@@ -190,15 +177,8 @@ h1 span{
 .status-dot.offline{background:var(--red)}
 .status-dot.unknown{background:#c9a5ff}
 
-.status-label{
- font-size:12px;
- font-weight:800;
-}
-
-.player-count{
- color:#e1c8ff;
- font-size:12px;
-}
+.status-label{font-size:12px;font-weight:800}
+.player-count{color:#e1c8ff;font-size:12px}
 
 section{padding:75px 7%}
 
@@ -230,7 +210,7 @@ section{padding:75px 7%}
  backdrop-filter:blur(12px);
 }
 
-.server-card small{
+.server-card small,.card small{
  color:#d5baff;
  letter-spacing:2px;
  font-weight:800;
@@ -252,11 +232,7 @@ section{padding:75px 7%}
  margin-top:18px;
 }
 
-.server-row span{
- color:#d0c6da;
- font-size:11px;
-}
-
+.server-row span{color:#d0c6da;font-size:11px}
 .server-row strong{font-size:13px}
 
 .copy-btn{
@@ -288,22 +264,8 @@ section{padding:75px 7%}
  backdrop-filter:blur(12px);
 }
 
-.card small{
- color:#d5baff;
- letter-spacing:2px;
- font-weight:800;
-}
-
-.card h3{
- font-size:19px;
- margin:15px 0 8px;
-}
-
-.card p{
- color:#e0d8e9;
- font-size:12px;
- line-height:1.8;
-}
+.card h3{font-size:19px;margin:15px 0 8px}
+.card p{color:#e0d8e9;font-size:12px;line-height:1.8}
 
 .number{
  font-size:24px;
@@ -336,11 +298,7 @@ footer{
  background:rgba(9,7,17,0.45);
 }
 
-.notice{
- color:#d0c6da;
- font-size:11px;
- margin-top:16px;
-}
+.notice{color:#d0c6da;font-size:11px;margin-top:16px}
 
 /* LIVE LEADERBOARDS */
 
@@ -449,20 +407,54 @@ footer{
  white-space:nowrap;
 }
 
-.leaderboard-loading,
-.leaderboard-error{
+.leaderboard-loading,.leaderboard-error{
  color:#cfc2dc;
  font-size:12px;
  padding:18px 4px;
 }
 
 .elo-card{
- margin-top:20px;
- text-align:center;
- padding:27px;
+ grid-column:1/-1;
+ margin-top:0;
+ text-align:left;
 }
 
-.elo-card .number{font-size:19px}
+.elo-card .leaderboard-heading{margin-bottom:18px}
+
+.elo-breakdown{
+ color:#b8a9ca;
+ font-size:9px;
+ margin-top:4px;
+ line-height:1.5;
+}
+
+.elo-value{
+ color:#e4caff;
+ font-size:13px;
+ font-weight:900;
+ text-align:right;
+ white-space:nowrap;
+}
+
+.elo-value small{
+ display:block;
+ color:#a99db9;
+ font-size:9px;
+ font-weight:600;
+ margin-top:4px;
+ letter-spacing:0;
+}
+
+.elo-legend{
+ display:flex;
+ flex-wrap:wrap;
+ gap:15px;
+ color:#b8a9ca;
+ font-size:10px;
+ margin-top:16px;
+}
+
+.elo-legend span{display:flex;align-items:center;gap:5px}
 
 .leaderboard-updated{
  color:#a99db9;
@@ -502,42 +494,23 @@ footer{
  line-height:1.9;
 }
 
-.news-card h3{
- font-size:22px;
- margin:18px 0;
-}
+.news-card h3{font-size:22px;margin:18px 0}
 
 @media(max-width:700px){
  .links{display:none}
-
- .hero{
-  min-height:560px;
-  padding-top:80px;
- }
-
+ .hero{min-height:560px;padding-top:80px}
  h1{letter-spacing:-3px}
-
- .cards,.server-box{
-  grid-template-columns:1fr;
- }
-
+ .cards,.server-box{grid-template-columns:1fr}
  .leaderboard-grid{grid-template-columns:1fr}
  .leaderboard-card{padding:18px}
-
- .banner{
-  align-items:flex-start;
-  flex-direction:column;
- }
-
+ .banner{align-items:flex-start;flex-direction:column}
  section{padding:60px 6%}
  nav{padding:0 5%}
-
- .logo img{
-  width:155px;
-  max-height:58px;
- }
-
+ .logo img{width:155px;max-height:58px}
  body::before{background-position:center center}
+ .elo-card{grid-column:auto}
+ .rank-row{gap:8px;padding:9px 8px}
+ .rank-value,.elo-value{font-size:11px}
 }
 </style>
 </head>
@@ -565,7 +538,6 @@ footer{
 
 <section class="hero" id="home">
  <div class="hero-content">
-
   <div class="eyebrow">✦ WELCOME TO SOLITARIANS ✦</div>
 
   <h1>
@@ -594,26 +566,18 @@ footer{
   <p class="notice" id="status-updated">
    Checking server information...
   </p>
-
  </div>
 </section>
 
 <section id="servers">
-
  <div class="eyebrow">CONNECT WITH US</div>
  <h2 class="section-title">JOIN THE NETWORK</h2>
- <p class="sub">
-  One community. Two editions. Choose your platform.
- </p>
+ <p class="sub">One community. Two editions. Choose your platform.</p>
 
  <div class="server-box">
-
   <div class="server-card">
    <small>JAVA EDITION</small>
-
-   <div class="server-address">
-    soliangels.srein.fun
-   </div>
+   <div class="server-address">soliangels.srein.fun</div>
 
    <div class="server-row">
     <span>PORT</span>
@@ -622,27 +586,18 @@ footer{
 
    <div class="server-row">
     <span>SERVER ADDRESS</span>
-    <button class="copy-btn"
-     onclick="copyText('soliangels.srein.fun')">
-     COPY IP
-    </button>
+    <button class="copy-btn" onclick="copyText('soliangels.srein.fun')">COPY IP</button>
    </div>
 
    <div class="server-row">
     <span>SERVER PORT</span>
-    <button class="copy-btn"
-     onclick="copyText('25595')">
-     COPY PORT
-    </button>
+    <button class="copy-btn" onclick="copyText('25595')">COPY PORT</button>
    </div>
   </div>
 
   <div class="server-card">
    <small>BEDROCK EDITION</small>
-
-   <div class="server-address">
-    soliangelspe.srein.xyz
-   </div>
+   <div class="server-address">soliangelspe.srein.xyz</div>
 
    <div class="server-row">
     <span>PORT</span>
@@ -651,30 +606,21 @@ footer{
 
    <div class="server-row">
     <span>SERVER ADDRESS</span>
-    <button class="copy-btn"
-     onclick="copyText('soliangelspe.srein.xyz')">
-     COPY IP
-    </button>
+    <button class="copy-btn" onclick="copyText('soliangelspe.srein.xyz')">COPY IP</button>
    </div>
 
    <div class="server-row">
     <span>SERVER PORT</span>
-    <button class="copy-btn"
-     onclick="copyText('25667')">
-     COPY PORT
-    </button>
+    <button class="copy-btn" onclick="copyText('25667')">COPY PORT</button>
    </div>
   </div>
-
  </div>
 </section>
 
 <section id="leaderboards">
  <div class="eyebrow">COMPETITION</div>
  <h2 class="section-title">THE LEADERBOARDS</h2>
- <p class="sub">
-  Compete, climb the rankings and make your mark.
- </p>
+ <p class="sub">Compete, climb the rankings and make your mark.</p>
 
  <div class="leaderboard-grid">
 
@@ -714,22 +660,40 @@ footer{
    </div>
   </div>
 
- </div>
+  <div class="leaderboard-card elo-card">
+   <div class="leaderboard-heading">
+    <div>
+     <small>03 / SKILL</small>
+     <h3 style="margin:9px 0 0">Top ELO</h3>
+     <p class="sub" style="margin:7px 0 0">
+      Combined competitive ratings from Tic Tac Toe and Memory Match.
+     </p>
+    </div>
+    <span class="live-tag">● LIVE</span>
+   </div>
 
- <div class="leaderboard-card elo-card">
-  <small>03 / SKILL</small>
-  <h3>Top ELO</h3>
-  <p>Find the best competitive players.</p>
-  <div class="number">COMING SOON</div>
+   <div id="elo-list" class="rank-list">
+    <div class="leaderboard-loading">Loading Top ELO...</div>
+   </div>
+
+   <div class="elo-legend">
+    <span>✦ TTT ELO</span>
+    <span>✦ Memory Match ELO</span>
+    <span>✦ Total ELO = Combined Rating</span>
+   </div>
+
+   <div class="leaderboard-updated" id="elo-updated">
+    Updating leaderboard...
+   </div>
+  </div>
+
  </div>
 </section>
 
 <section id="players">
  <div class="eyebrow">COMMUNITY</div>
  <h2 class="section-title">PLAYER PROFILES</h2>
- <p class="sub">
-  Every player has a story. Every player has a legacy.
- </p>
+ <p class="sub">Every player has a story. Every player has a legacy.</p>
 
  <div class="card">
   <h3>YOUR JOURNEY STARTS HERE.</h3>
@@ -740,9 +704,7 @@ footer{
 <section id="store">
  <div class="eyebrow">EXCLUSIVE REWARDS</div>
  <h2 class="section-title">THE SERVER STORE</h2>
- <p class="sub">
-  Discover exclusive Solitarians rewards and cosmetics.
- </p>
+ <p class="sub">Discover exclusive Solitarians rewards and cosmetics.</p>
 
  <div class="card">
   <h3>UPGRADE YOUR EXPERIENCE.</h3>
@@ -750,18 +712,13 @@ footer{
  </div>
 </section>
 
-<!-- SUMO EVENT NEWS -->
 <section id="news">
  <div class="eyebrow">WHAT'S HAPPENING</div>
  <h2 class="section-title">LATEST NEWS</h2>
- <p class="sub">
-  Updates, events and announcements from Solitarians.
- </p>
+ <p class="sub">Updates, events and announcements from Solitarians.</p>
 
  <div class="card news-card">
-
   <small>COMMUNITY NEWS · SUMO TOURNAMENT</small>
-
   <h3>🥊 SUMO EVENT</h3>
 
   <img
@@ -782,14 +739,9 @@ footer{
    bracket and be ready when your IGN is called.
   </p>
 
-  <p>
-   Don't be late. See you in the arena!
-  </p>
+  <p>Don't be late. See you in the arena!</p>
 
-  <div class="news-date">
-   📌 POSTED: DECEMBER 23, 2026
-  </div>
-
+  <div class="news-date">📌 POSTED: DECEMBER 23, 2026</div>
  </div>
 </section>
 
@@ -798,14 +750,10 @@ footer{
   <div>
    <div class="eyebrow">YOUR ADVENTURE AWAITS</div>
    <h2>READY TO JOIN?</h2>
-   <p class="sub">
-    Become part of the Solitarians community.
-   </p>
+   <p class="sub">Become part of the Solitarians community.</p>
   </div>
 
-  <a class="join" href="#servers">
-   CHOOSE YOUR EDITION
-  </a>
+  <a class="join" href="#servers">CHOOSE YOUR EDITION</a>
  </div>
 </section>
 
@@ -825,48 +773,35 @@ const SERVER = {
 };
 
 async function refreshServerStatus() {
-
  const status = document.getElementById("server-status");
  const count = document.getElementById("player-count");
  const dot = document.getElementById("status-dot");
  const updated = document.getElementById("status-updated");
 
  try {
-
   const address = SERVER.host + ":" + SERVER.port;
-
-  const endpoint =
-   "https://api.mcsrvstat.us/3/" +
-   encodeURIComponent(address);
+  const endpoint = "https://api.mcsrvstat.us/3/" + encodeURIComponent(address);
 
   const response = await fetch(endpoint, {
    cache: "no-store",
    signal: AbortSignal.timeout(10000)
   });
 
-  if (!response.ok) {
-   throw new Error("API unavailable");
-  }
+  if (!response.ok) throw new Error("API unavailable");
 
   const data = await response.json();
 
   if (data.online === true) {
-
    const online = Number(data.players?.online ?? 0);
 
    status.textContent = "ONLINE";
    status.style.color = "#62e6a5";
-
    dot.className = "status-dot online";
-
-   count.textContent =
-    online + (online === 1 ? " PLAYER ONLINE" : " PLAYERS ONLINE");
+   count.textContent = online + (online === 1 ? " PLAYER ONLINE" : " PLAYERS ONLINE");
 
   } else if (data.online === false) {
-
    status.textContent = "OFFLINE";
    status.style.color = "#ff747e";
-
    dot.className = "status-dot offline";
    count.textContent = "0 PLAYERS ONLINE";
 
@@ -874,54 +809,69 @@ async function refreshServerStatus() {
    throw new Error("Invalid response");
   }
 
-  updated.textContent =
-   "Last updated: " + new Date().toLocaleTimeString();
+  updated.textContent = "Last updated: " + new Date().toLocaleTimeString();
 
  } catch (error) {
-
   status.textContent = "STATUS UNAVAILABLE";
   status.style.color = "#c9a5ff";
-
   dot.className = "status-dot unknown";
   count.textContent = "-- PLAYERS ONLINE";
-
-  updated.textContent =
-   "Unable to retrieve server information. Retrying soon.";
-
+  updated.textContent = "Unable to retrieve server information. Retrying soon.";
  }
-
 }
 
 async function copyText(value) {
-
  try {
   await navigator.clipboard.writeText(value);
   alert("Copied successfully: " + value);
  } catch (error) {
   prompt("Copy server information:", value);
  }
-
 }
 
 /* SOLITARIANS LIVE LEADERBOARD API */
 
 const LEADERBOARD_ENDPOINT = "/api/leaderboard";
 
-function formatLeaderboardValue(value, type) {
+function formatNumber(value) {
+ return Number(value || 0).toLocaleString("en-US");
+}
 
+function formatLeaderboardValue(value, type) {
  const number = Number(value || 0);
 
  if (type === "shards") {
-  return number.toLocaleString("en-US") + " ✦";
+  return formatNumber(number) + " ✦";
  }
 
- return number.toLocaleString("en-US") +
-  (number === 1 ? " kill" : " kills");
+ return formatNumber(number) + (number === 1 ? " kill" : " kills");
+}
 
+function makePlayerHead(player) {
+ const head = document.createElement("img");
+ head.className = "player-head";
+ head.alt = (player.name || "Player") + " Minecraft face";
+ head.loading = "lazy";
+
+ const identifier = player.uuid || player.name || "Steve";
+
+ head.src =
+  "https://mc-heads.net/avatar/" +
+  encodeURIComponent(identifier) +
+  "/64";
+
+ head.onerror = function () {
+  this.onerror = null;
+  this.src =
+   "https://minotar.net/helm/" +
+   encodeURIComponent(player.name || "Steve") +
+   "/64.png";
+ };
+
+ return head;
 }
 
 function makeRankRow(player, type) {
-
  const row = document.createElement("div");
  row.className = "rank-row";
 
@@ -929,30 +879,14 @@ function makeRankRow(player, type) {
  rank.className = "rank-number";
  rank.textContent = "#" + player.rank;
 
- const head = document.createElement("img");
- head.className = "player-head";
- head.alt = player.name + " Minecraft face";
- head.loading = "lazy";
-
- head.src =
-  "https://mc-heads.net/avatar/" +
-  encodeURIComponent(player.name) +
-  "/64";
-
- head.onerror = function () {
-  this.onerror = null;
-  this.src =
-   "https://minotar.net/helm/" +
-   encodeURIComponent(player.name) +
-   "/64.png";
- };
+ const head = makePlayerHead(player);
 
  const identity = document.createElement("div");
  identity.className = "rank-player";
 
  const name = document.createElement("div");
  name.className = "rank-name";
- name.textContent = player.name;
+ name.textContent = player.name || "Unknown";
 
  const label = document.createElement("div");
  label.className = "rank-label";
@@ -967,21 +901,54 @@ function makeRankRow(player, type) {
  row.append(rank, head, identity, value);
 
  return row;
+}
 
+function makeEloRow(player) {
+ const row = document.createElement("div");
+ row.className = "rank-row";
+
+ const rank = document.createElement("div");
+ rank.className = "rank-number";
+ rank.textContent = "#" + player.rank;
+
+ const head = makePlayerHead(player);
+
+ const identity = document.createElement("div");
+ identity.className = "rank-player";
+
+ const name = document.createElement("div");
+ name.className = "rank-name";
+ name.textContent = player.name || "Unknown";
+
+ const breakdown = document.createElement("div");
+ breakdown.className = "elo-breakdown";
+ breakdown.textContent =
+  "TTT: " + formatNumber(player.ttt) +
+  "  ·  Memory Match: " + formatNumber(player.memory);
+
+ identity.append(name, breakdown);
+
+ const value = document.createElement("div");
+ value.className = "elo-value";
+ value.textContent = formatNumber(player.total);
+
+ const totalLabel = document.createElement("small");
+ totalLabel.textContent = "TOTAL ELO";
+ value.appendChild(totalLabel);
+
+ row.append(rank, head, identity, value);
+
+ return row;
 }
 
 function renderLeaderboard(elementId, players, type) {
-
  const target = document.getElementById(elementId);
  target.replaceChildren();
 
  if (!Array.isArray(players) || players.length === 0) {
-
   target.textContent = "No leaderboard entries available yet.";
   target.className = "leaderboard-error";
-
   return;
-
  }
 
  target.className = "rank-list";
@@ -989,19 +956,33 @@ function renderLeaderboard(elementId, players, type) {
  players.slice(0, 10).forEach(player => {
   target.appendChild(makeRankRow(player, type));
  });
+}
 
+function renderEloLeaderboard(players) {
+ const target = document.getElementById("elo-list");
+ target.replaceChildren();
+
+ if (!Array.isArray(players) || players.length === 0) {
+  target.textContent = "ELO leaderboard data is not available yet.";
+  target.className = "leaderboard-error";
+  return;
+ }
+
+ target.className = "rank-list";
+
+ players
+  .slice(0, 10)
+  .forEach(player => {
+   target.appendChild(makeEloRow(player));
+  });
 }
 
 async function refreshLeaderboards() {
-
- const shardsUpdated =
-  document.getElementById("shards-updated");
-
- const killsUpdated =
-  document.getElementById("kills-updated");
+ const shardsUpdated = document.getElementById("shards-updated");
+ const killsUpdated = document.getElementById("kills-updated");
+ const eloUpdated = document.getElementById("elo-updated");
 
  try {
-
   const response = await fetch(LEADERBOARD_ENDPOINT, {
    cache: "no-store",
    headers: {
@@ -1015,17 +996,16 @@ async function refreshLeaderboards() {
 
   const data = await response.json();
 
-  renderLeaderboard(
-   "shards-list",
-   data.shards?.players,
-   "shards"
-  );
+  renderLeaderboard("shards-list", data.shards?.players, "shards");
+  renderLeaderboard("kills-list", data.kills?.players, "kills");
 
-  renderLeaderboard(
-   "kills-list",
-   data.kills?.players,
-   "kills"
-  );
+  if (data.elo?.status === "available" || data.elo?.status === "ready") {
+   renderEloLeaderboard(data.elo?.players);
+  } else {
+   const eloList = document.getElementById("elo-list");
+   eloList.textContent = "ELO data is waiting for the server API update.";
+   eloList.className = "leaderboard-error";
+  }
 
   const time = data.updated
    ? new Date(data.updated).toLocaleTimeString()
@@ -1033,33 +1013,21 @@ async function refreshLeaderboards() {
 
   shardsUpdated.textContent = "Last updated: " + time;
   killsUpdated.textContent = "Last updated: " + time;
+  eloUpdated.textContent = "Last updated: " + time;
 
  } catch (error) {
+  console.error("Unable to load Solitarians leaderboards:", error);
 
-  console.error(
-   "Unable to load Solitarians leaderboards:",
-   error
-  );
-
-  for (const id of ["shards-list", "kills-list"]) {
-
+  for (const id of ["shards-list", "kills-list", "elo-list"]) {
    const target = document.getElementById(id);
-
-   target.textContent =
-    "Leaderboard temporarily unavailable. Retrying...";
-
+   target.textContent = "Leaderboard temporarily unavailable. Retrying...";
    target.className = "leaderboard-error";
-
   }
 
-  shardsUpdated.textContent =
-   "Waiting for leaderboard connection...";
-
-  killsUpdated.textContent =
-   "Waiting for leaderboard connection...";
-
+  shardsUpdated.textContent = "Waiting for leaderboard connection...";
+  killsUpdated.textContent = "Waiting for leaderboard connection...";
+  eloUpdated.textContent = "Waiting for leaderboard connection...";
  }
-
 }
 
 refreshLeaderboards();
