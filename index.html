@@ -812,7 +812,7 @@ footer{
   <div class="community-dialog-head"><h3 id="community-dialog-title">Create a post</h3><button type="button" class="community-close" id="community-close">✕</button></div>
   <div class="community-field"><label for="community-username">MINECRAFT USERNAME</label><input id="community-username" maxlength="16" placeholder="Your in-game name"></div>
   <div class="community-field"><label for="community-description">DESCRIPTION</label><textarea id="community-description" maxlength="1000" placeholder="Tell us about this moment…"></textarea></div>
-  <div class="community-field"><label for="community-photo">PICTURE · JPG / PNG / WEBP · MAX 5 MB</label><input id="community-photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="community-preview" class="community-preview" alt="Selected image preview"></div>
+  <div class="community-field"><label for="community-photo">PICTURE · JPG / PNG / WEBP · MAX 3 MB</label><input id="community-photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="community-preview" class="community-preview" alt="Selected image preview"></div>
   <button type="button" class="join" id="community-publish" style="width:100%">PUBLISH POST</button>
   <div class="community-message" id="community-message" role="status"></div>
  </div>
@@ -1100,91 +1100,65 @@ setInterval(refreshServerStatus, 60000);
 </script>
 
 
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const communitySupabase=createClient('https://jusbgogqwcxcnehexkhe.supabase.co','sb_publishable_j8R7JtNbCp0z6BW2PQM35g_YiKHkI3j');
-const c$=id=>document.getElementById(id);
-let communityUser=null;
-const cEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const cSay=s=>c$('community-message').textContent=s;
-async function communityGuest(){
- const {data:{session}}=await communitySupabase.auth.getSession();
- if(session?.user){communityUser=session.user;return true;}
- const {data,error}=await communitySupabase.auth.signInAnonymously();
- if(error){c$('community-feed').innerHTML='<div class="community-empty">Community posting is being configured. Please try again later.</div>';c$('community-open').disabled=true;return false;}
- communityUser=data.user;return true;
-}
-function communityModal(open){c$('community-modal').classList.toggle('open',open);if(open)c$('community-username').focus();}
-c$('community-open').addEventListener('click',()=>communityModal(true));
-c$('community-close').addEventListener('click',()=>communityModal(false));
-c$('community-modal').addEventListener('click',e=>{if(e.target===c$('community-modal'))communityModal(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')communityModal(false);});
-c$('community-prev').addEventListener('click',()=>c$('community-feed').scrollBy({left:-340,behavior:'smooth'}));
-c$('community-next').addEventListener('click',()=>c$('community-feed').scrollBy({left:340,behavior:'smooth'}));
-c$('community-photo').addEventListener('change',()=>{
- const file=c$('community-photo').files[0],img=c$('community-preview');
- if(!file){img.style.display='none';return;}
- if(file.size>5*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){cSay('Choose a JPG, PNG or WebP image up to 5 MB.');c$('community-photo').value='';img.style.display='none';return;}
- img.src=URL.createObjectURL(file);img.style.display='block';cSay('');
+<script>
+const communityFeed=document.getElementById('community-feed');
+const communityModal=document.getElementById('community-modal');
+const communityMessage=document.getElementById('community-message');
+const communitySay=text=>communityMessage.textContent=text;
+function communityOpen(open){communityModal.classList.toggle('open',open);if(open)document.getElementById('community-username').focus();}
+document.getElementById('community-open').addEventListener('click',()=>communityOpen(true));
+document.getElementById('community-close').addEventListener('click',()=>communityOpen(false));
+communityModal.addEventListener('click',e=>{if(e.target===communityModal)communityOpen(false);});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')communityOpen(false);});
+document.getElementById('community-prev').addEventListener('click',()=>communityFeed.scrollBy({left:-340,behavior:'smooth'}));
+document.getElementById('community-next').addEventListener('click',()=>communityFeed.scrollBy({left:340,behavior:'smooth'}));
+document.getElementById('community-photo').addEventListener('change',()=>{
+ const file=document.getElementById('community-photo').files[0],preview=document.getElementById('community-preview');
+ if(!file){preview.style.display='none';return;}
+ if(file.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){communitySay('Choose a JPG, PNG or WebP image up to 3 MB.');document.getElementById('community-photo').value='';preview.style.display='none';return;}
+ preview.src=URL.createObjectURL(file);preview.style.display='block';communitySay('');
 });
+function communityCard(post){
+ const card=document.createElement('article');card.className='community-post';
+ const img=document.createElement('img');img.loading='lazy';img.src=post.imageUrl;img.alt='Community post by '+post.username;
+ const body=document.createElement('div');body.className='community-post-body';
+ const name=document.createElement('div');name.className='community-post-name';name.textContent=post.username;
+ const date=document.createElement('div');date.className='community-meta';date.textContent=new Date(post.createdAt).toLocaleDateString();
+ const desc=document.createElement('div');desc.className='community-post-desc';desc.textContent=post.description;
+ body.append(name,date,desc);card.append(img,body);return card;
+}
 async function communityLoad(){
- const feed=c$('community-feed');
- const {data:posts,error}=await communitySupabase.from('memories').select('id,author_id,image_path,caption,created_at').order('created_at',{ascending:false}).limit(30);
- if(error){feed.innerHTML='<div class="community-empty">Could not load posts right now.</div>';return;}
- if(!posts?.length){feed.innerHTML='<div class="community-empty">No posts yet. Tap ＋ and share the first memory!</div>';return;}
- const ids=[...new Set(posts.map(p=>p.author_id))];
- const {data:profiles}=await communitySupabase.from('profiles').select('id,display_name').in('id',ids);
- const names=new Map((profiles||[]).map(p=>[p.id,p.display_name||'SOLITARIANS Player']));
- feed.replaceChildren();
- for(const post of posts){
-  const {data:photo}=communitySupabase.storage.from('memories').getPublicUrl(post.image_path);
-  const [{count:likes},{data:myLike},{data:comments}]=await Promise.all([
-   communitySupabase.from('memory_likes').select('id',{count:'exact',head:true}).eq('memory_id',post.id),
-   communitySupabase.from('memory_likes').select('id').eq('memory_id',post.id).eq('user_id',communityUser.id).maybeSingle(),
-   communitySupabase.from('memory_comments').select('id,user_id,body,created_at').eq('memory_id',post.id).order('created_at',{ascending:true}).limit(20)
-  ]);
-  const commentIds=[...new Set((comments||[]).map(c=>c.user_id))];
-  const {data:commentProfiles}=commentIds.length?await communitySupabase.from('profiles').select('id,display_name').in('id',commentIds):{data:[]};
-  const commentNames=new Map((commentProfiles||[]).map(p=>[p.id,p.display_name||'Player']));
-  const card=document.createElement('article');card.className='community-post';
-  const name=names.get(post.author_id)||'SOLITARIANS Player';
-  const commentsHtml=(comments||[]).map(c=>'<div class="community-comment"><b>'+cEsc(commentNames.get(c.user_id)||'Player')+':</b> '+cEsc(c.body)+'</div>').join('')||'<div class="community-comment">No comments yet.</div>';
-  card.innerHTML='<img loading="lazy" src="'+cEsc(photo.publicUrl)+'" alt="Community post by '+cEsc(name)+'"><div class="community-post-body"><div class="community-post-name">'+cEsc(name)+'</div><div class="community-meta">'+new Date(post.created_at).toLocaleDateString()+'</div><div class="community-post-desc">'+cEsc(post.caption||'')+'</div><div class="community-actions"><button class="community-action like '+(myLike?'liked':'')+'">'+(myLike?'♥ Liked':'♡ Like')+'</button><span class="community-meta">'+(likes||0)+' likes</span><button class="community-action toggle-comments">💬 Comments ('+(comments||[]).length+')</button></div><div class="community-comments">'+commentsHtml+'<form class="community-comment-form"><input maxlength="500" placeholder="Write a comment…" aria-label="Write a comment"><button type="submit">SEND</button></form></div></div>';
-  card.querySelector('.like').addEventListener('click',async()=>{
-   const {data:existing}=await communitySupabase.from('memory_likes').select('id').eq('memory_id',post.id).eq('user_id',communityUser.id).maybeSingle();
-   const result=existing?await communitySupabase.from('memory_likes').delete().eq('id',existing.id):await communitySupabase.from('memory_likes').insert({memory_id:post.id,user_id:communityUser.id});
-   if(result.error){alert('Unable to update like.');return;}await communityLoad();
-  });
-  card.querySelector('.toggle-comments').addEventListener('click',()=>card.querySelector('.community-comments').classList.toggle('open'));
-  card.querySelector('.community-comment-form').addEventListener('submit',async e=>{
-   e.preventDefault();const input=card.querySelector('.community-comment-form input'),body=input.value.trim();if(!body)return;
-   const {error}=await communitySupabase.from('memory_comments').insert({memory_id:post.id,user_id:communityUser.id,body});
-   if(error){alert('Unable to add comment.');return;}await communityLoad();
-  });
-  feed.append(card);
- }
-}
-c$('community-publish').addEventListener('click',async()=>{
- const name=c$('community-username').value.trim(),caption=c$('community-description').value.trim(),file=c$('community-photo').files[0];
- if(!/^[A-Za-z0-9_]{3,16}$/.test(name)){cSay('Username must be 3–16 letters, numbers or underscores.');return;}
- if(!caption){cSay('Please add a description.');return;}
- if(!file){cSay('Please select a picture.');return;}
- c$('community-publish').disabled=true;cSay('Publishing your post…');
+ communityFeed.innerHTML='<div class="community-empty">Loading community memories…</div>';
  try{
-  const {error:profileError}=await communitySupabase.from('profiles').update({display_name:name}).eq('id',communityUser.id);
-  if(profileError)throw profileError;
-  const ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type];
-  const path=communityUser.id+'/'+crypto.randomUUID()+'.'+ext;
-  const {error:uploadError}=await communitySupabase.storage.from('memories').upload(path,file,{contentType:file.type,upsert:false});
-  if(uploadError)throw uploadError;
-  const {error:postError}=await communitySupabase.from('memories').insert({author_id:communityUser.id,image_path:path,caption});
-  if(postError){await communitySupabase.storage.from('memories').remove([path]);throw postError;}
-  c$('community-username').value='';c$('community-description').value='';c$('community-photo').value='';c$('community-preview').style.display='none';communityModal(false);await communityLoad();
- }catch(error){cSay(error.message||'Unable to publish.');}
- finally{c$('community-publish').disabled=false;}
+  const response=await fetch('/api/community',{cache:'no-store'});
+  if(!response.ok)throw new Error('Could not load posts');
+  const data=await response.json();
+  communityFeed.replaceChildren();
+  if(!data.posts?.length){communityFeed.innerHTML='<div class="community-empty">No posts yet. Tap ＋ and share the first memory!</div>';return;}
+  data.posts.forEach(post=>communityFeed.append(communityCard(post)));
+ }catch(error){communityFeed.innerHTML='<div class="community-empty">Community is temporarily unavailable. Please try again later.</div>';}
+}
+document.getElementById('community-publish').addEventListener('click',async()=>{
+ const username=document.getElementById('community-username').value.trim();
+ const description=document.getElementById('community-description').value.trim();
+ const file=document.getElementById('community-photo').files[0];
+ if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){communitySay('Username must be 3–16 letters, numbers or underscores.');return;}
+ if(!description){communitySay('Please add a description.');return;}
+ if(!file){communitySay('Please select a picture.');return;}
+ if(file.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){communitySay('Choose a JPG, PNG or WebP image up to 3 MB.');return;}
+ const button=document.getElementById('community-publish');button.disabled=true;communitySay('Publishing your post…');
+ try{
+  const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
+  const imageBase64=btoa(binary);
+  const response=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,description,imageBase64,imageType:file.type})});
+  const result=await response.json();
+  if(!response.ok)throw new Error(result.error||'Unable to publish your post.');
+  document.getElementById('community-username').value='';document.getElementById('community-description').value='';document.getElementById('community-photo').value='';document.getElementById('community-preview').style.display='none';
+  communityOpen(false);await communityLoad();
+ }catch(error){communitySay(error.message||'Unable to publish. Please try again.');}
+ finally{button.disabled=false;}
 });
-await communityGuest();
-if(communityUser)await communityLoad();
+communityLoad();
 </script>
 
 </body>
