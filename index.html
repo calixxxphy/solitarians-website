@@ -512,6 +512,32 @@ footer{
  .rank-row{gap:8px;padding:9px 8px}
  .rank-value,.elo-value{font-size:11px}
 }
+
+/* SOLITARIANS COMMUNITY - LOCAL HTML VERSION */
+.community-wrap{position:relative;margin-top:28px}
+.community-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.community-add{width:44px;height:44px;border:1px solid #c69aff66;border-radius:13px;background:linear-gradient(135deg,#8051d9,#c17bfa);color:#fff;font-size:27px;font-weight:500;box-shadow:0 8px 25px #8051d933}
+.community-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-color:#8051d9 #ffffff12;scrollbar-width:thin}
+.community-post{flex:0 0 280px;max-width:82vw;overflow:hidden;scroll-snap-align:start;background:rgba(19,16,32,.9);border:1px solid #ffffff25;border-radius:16px}
+.community-post img{display:block;width:100%;height:175px;object-fit:cover;background:#ffffff0c}
+.community-post-body{padding:16px}
+.community-post-name{font-size:14px;font-weight:900;color:#e4caff;overflow-wrap:anywhere}
+.community-post-desc{font-size:12px;line-height:1.7;color:#e0d8e9;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-empty{padding:28px;border:1px dashed #ffffff35;border-radius:15px;color:#cfc2dc;font-size:12px;text-align:center;min-width:100%}
+.community-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:#05030bd9;backdrop-filter:blur(8px)}
+.community-modal.open{display:flex}
+.community-form{width:min(460px,100%);background:#171126;border:1px solid #ffffff30;border-radius:18px;padding:23px;box-shadow:0 20px 70px #0009}
+.community-form h3{margin:0 0 18px;font-size:20px}
+.community-form label{display:block;color:#d9c9ef;font-size:11px;font-weight:800;margin:13px 0 7px}
+.community-form input,.community-form textarea{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#0e0a19;color:white;font:inherit;font-size:13px;outline:none}
+.community-form textarea{min-height:95px;resize:vertical}
+.community-form input:focus,.community-form textarea:focus{border-color:#b58aff}
+.community-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.community-form-actions button{padding:11px 16px;border-radius:9px;border:1px solid #ffffff30;color:white;background:#ffffff12;font-size:12px;font-weight:800}
+.community-form-actions .publish{background:linear-gradient(110deg,#8051d9,#c17bfa);border:0}
+.community-note{font-size:10px;color:#a99db9;line-height:1.6;margin-top:12px}
+@media(max-width:700px){.community-post{flex-basis:245px}.community-post img{height:155px}}
+
 </style>
 </head>
 
@@ -756,6 +782,41 @@ footer{
   <a class="join" href="#servers">CHOOSE YOUR EDITION</a>
  </div>
 </section>
+
+
+<section id="community">
+  <div class="eyebrow">THE SOLITARIANS COMMUNITY</div>
+  <div class="community-toolbar">
+    <div>
+      <h2 class="section-title">COMMUNITY MEMORIES</h2>
+      <p class="sub">Share your moments with the Solitarians players.</p>
+    </div>
+    <button class="community-add" id="community-open" type="button" aria-label="Create a post">+</button>
+  </div>
+  <div class="community-wrap">
+    <div class="community-track" id="community-track" aria-live="polite">
+      <div class="community-empty">No posts yet. Be the first to share a Minecraft moment!</div>
+    </div>
+  </div>
+  <p class="notice">Posts made here are saved only in this browser on this device. They are not shared with other visitors.</p>
+</section>
+
+<div class="community-modal" id="community-modal" role="dialog" aria-modal="true" aria-labelledby="community-form-title">
+  <form class="community-form" id="community-form">
+    <h3 id="community-form-title">CREATE A POST</h3>
+    <label for="community-username">MINECRAFT USERNAME</label>
+    <input id="community-username" maxlength="24" required placeholder="Your Minecraft username">
+    <label for="community-description">DESCRIPTION</label>
+    <textarea id="community-description" maxlength="240" required placeholder="What's happening?"></textarea>
+    <label for="community-picture">PICTURE</label>
+    <input id="community-picture" type="file" accept="image/png,image/jpeg,image/webp" required>
+    <div class="community-form-actions">
+      <button type="button" id="community-cancel">CANCEL</button>
+      <button class="publish" type="submit">PUBLISH</button>
+    </div>
+    <p class="community-note">Choose a Minecraft screenshot. Images are stored in this browser and may use its storage space.</p>
+  </form>
+</div>
 
 </main>
 
@@ -1035,6 +1096,121 @@ setInterval(refreshLeaderboards, 30000);
 
 refreshServerStatus();
 setInterval(refreshServerStatus, 60000);
+
+
+/* COMMUNITY POSTS: browser-local storage only; no account or external service */
+(() => {
+  const STORAGE_KEY = "solitarians_community_posts_v1";
+  const track = document.getElementById("community-track");
+  const modal = document.getElementById("community-modal");
+  const form = document.getElementById("community-form");
+  const fileInput = document.getElementById("community-picture");
+
+  function readPosts() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function renderPosts() {
+    const posts = readPosts();
+    track.replaceChildren();
+    if (!posts.length) {
+      const empty = document.createElement("div");
+      empty.className = "community-empty";
+      empty.textContent = "No posts yet. Be the first to share a Minecraft moment!";
+      track.appendChild(empty);
+      return;
+    }
+
+    posts.slice().reverse().forEach(post => {
+      const card = document.createElement("article");
+      card.className = "community-post";
+
+      const image = document.createElement("img");
+      image.src = post.image;
+      image.alt = "Post by " + post.username;
+      image.loading = "lazy";
+
+      const body = document.createElement("div");
+      body.className = "community-post-body";
+
+      const name = document.createElement("div");
+      name.className = "community-post-name";
+      name.textContent = post.username;
+
+      const description = document.createElement("div");
+      description.className = "community-post-desc";
+      description.textContent = post.description;
+
+      body.append(name, description);
+      card.append(image, body);
+      track.appendChild(card);
+    });
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    form.reset();
+  }
+
+  document.getElementById("community-open").addEventListener("click", () => {
+    modal.classList.add("open");
+    document.getElementById("community-username").focus();
+  });
+  document.getElementById("community-cancel").addEventListener("click", closeModal);
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const username = document.getElementById("community-username").value.trim();
+    const description = document.getElementById("community-description").value.trim();
+    const file = fileInput.files && fileInput.files[0];
+
+    if (!username || !description || !file) {
+      alert("Please complete all fields.");
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Please choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please choose an image smaller than 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const posts = readPosts();
+        posts.push({
+          username: username.slice(0, 24),
+          description: description.slice(0, 240),
+          image: reader.result,
+          createdAt: Date.now()
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        renderPosts();
+        closeModal();
+      } catch (error) {
+        alert("Browser storage is full. Try a smaller picture or remove some old posts.");
+      }
+    };
+    reader.onerror = () => alert("Unable to read that picture. Please try another one.");
+    reader.readAsDataURL(file);
+  });
+
+  renderPosts();
+})();
 
 </script>
 
