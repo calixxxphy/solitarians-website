@@ -513,43 +513,30 @@ footer{
  .rank-value,.elo-value{font-size:11px}
 }
 
-/* COMMUNITY MEMORIES */
-.community-section{padding-top:65px;padding-bottom:85px}
-.community-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:25px}
-.community-add{width:52px;height:52px;border:1px solid #c69aff66;border-radius:16px;background:linear-gradient(135deg,#8051d9,#c17bfa);color:white;font-size:30px;line-height:1;box-shadow:0 8px 28px #8051d955}
-.community-add:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.community-track{display:flex;gap:17px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-color:#8051d9 #ffffff12;scrollbar-width:thin}
-.community-post{flex:0 0 min(310px,82vw);scroll-snap-align:start;background:rgba(19,16,32,.92);border:1px solid #ffffff25;border-radius:16px;overflow:hidden;backdrop-filter:blur(12px)}
-.community-post img{width:100%;height:205px;object-fit:cover;display:block;background:#0b0912}
-.community-post-body{padding:15px}
-.community-post-name{font-size:13px;font-weight:900}
-.community-post-desc{font-size:12px;color:#d0c6da;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere;min-height:38px;margin:8px 0}
-.community-meta{font-size:10px;color:#9e91ad}
-.community-actions{display:flex;align-items:center;gap:14px;border-top:1px solid #ffffff15;padding-top:10px;margin-top:10px}
-.community-action{border:0;background:transparent;color:#d9c8ed;padding:3px 0;font-size:11px;font-weight:800}
-.community-action.liked{color:#ff8eb6}
-.community-comments{display:none;border-top:1px solid #ffffff15;margin-top:10px;padding-top:9px}
-.community-comments.open{display:block}
-.community-comment{font-size:10px;line-height:1.55;color:#d0c6da;padding:4px 0;overflow-wrap:anywhere}
-.community-comment-form{display:flex;gap:6px;margin-top:8px}
-.community-comment-form input{min-width:0;flex:1;background:#0b0912;border:1px solid #ffffff25;border-radius:7px;padding:8px;color:white;font-size:10px}
-.community-comment-form button{border:1px solid #ffffff25;background:#ffffff12;color:white;border-radius:7px;padding:0 9px;font-size:10px;font-weight:800}
-.community-empty{border:1px dashed #ffffff35;border-radius:15px;padding:26px;color:#cfc2dc;font-size:12px;text-align:center;background:#ffffff06}
-.community-controls{display:flex;gap:8px}
-.community-controls button{border:1px solid #ffffff30;background:#ffffff10;color:white;border-radius:8px;padding:7px 12px}
-.community-modal{position:fixed;inset:0;background:#05040bd9;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+/* SOLITARIANS COMMUNITY - LOCAL HTML VERSION */
+.community-wrap{position:relative;margin-top:28px}
+.community-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:20px}
+.community-add{width:44px;height:44px;border:1px solid #c69aff66;border-radius:13px;background:linear-gradient(135deg,#8051d9,#c17bfa);color:#fff;font-size:27px;font-weight:500;box-shadow:0 8px 25px #8051d933}
+.community-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-color:#8051d9 #ffffff12;scrollbar-width:thin}
+.community-post{flex:0 0 280px;max-width:82vw;overflow:hidden;scroll-snap-align:start;background:rgba(19,16,32,.9);border:1px solid #ffffff25;border-radius:16px}
+.community-post img{display:block;width:100%;height:175px;object-fit:cover;background:#ffffff0c}
+.community-post-body{padding:16px}
+.community-post-name{font-size:14px;font-weight:900;color:#e4caff;overflow-wrap:anywhere}
+.community-post-desc{font-size:12px;line-height:1.7;color:#e0d8e9;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.community-empty{padding:28px;border:1px dashed #ffffff35;border-radius:15px;color:#cfc2dc;font-size:12px;text-align:center;min-width:100%}
+.community-modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:#05030bd9;backdrop-filter:blur(8px)}
 .community-modal.open{display:flex}
-.community-dialog{width:min(480px,100%);background:#171225;border:1px solid #ffffff30;border-radius:18px;padding:23px;box-shadow:0 25px 90px #000b;max-height:90vh;overflow:auto}
-.community-dialog-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
-.community-dialog-head h3{margin:0;font-size:19px}
-.community-close{border:1px solid #ffffff25;background:#ffffff10;color:white;border-radius:8px;padding:7px 10px}
-.community-field{display:grid;gap:7px;margin:13px 0}
-.community-field label{font-size:10px;color:#d5baff;font-weight:800;letter-spacing:1px}
-.community-field input,.community-field textarea{width:100%;background:#0b0912;border:1px solid #ffffff25;border-radius:9px;padding:11px;color:white;font:inherit;font-size:12px}
-.community-field textarea{min-height:90px;resize:vertical}
-.community-preview{display:none;width:100%;max-height:220px;object-fit:contain;border-radius:10px;margin-top:8px;background:#090711}
-.community-message{font-size:11px;color:#d8c9e8;min-height:18px;line-height:1.5;margin-top:9px}
-@media(max-width:700px){.community-head{align-items:center}.community-controls{display:none}.community-post{flex-basis:min(290px,84vw)}}
+.community-form{width:min(460px,100%);background:#171126;border:1px solid #ffffff30;border-radius:18px;padding:23px;box-shadow:0 20px 70px #0009}
+.community-form h3{margin:0 0 18px;font-size:20px}
+.community-form label{display:block;color:#d9c9ef;font-size:11px;font-weight:800;margin:13px 0 7px}
+.community-form input,.community-form textarea{width:100%;padding:12px;border:1px solid #ffffff30;border-radius:9px;background:#0e0a19;color:white;font:inherit;font-size:13px;outline:none}
+.community-form textarea{min-height:95px;resize:vertical}
+.community-form input:focus,.community-form textarea:focus{border-color:#b58aff}
+.community-form-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}
+.community-form-actions button{padding:11px 16px;border-radius:9px;border:1px solid #ffffff30;color:white;background:#ffffff12;font-size:12px;font-weight:800}
+.community-form-actions .publish{background:linear-gradient(110deg,#8051d9,#c17bfa);border:0}
+.community-note{font-size:10px;color:#a99db9;line-height:1.6;margin-top:12px}
+@media(max-width:700px){.community-post{flex-basis:245px}.community-post img{height:155px}}
 
 </style>
 </head>
@@ -797,25 +784,38 @@ footer{
 </section>
 
 
-<section id="community" class="community-section">
- <div class="community-head">
-  <div><div class="eyebrow">THE SOLITARIANS COMMUNITY</div><h2 class="section-title">COMMUNITY MEMORIES</h2><p class="sub">Share your builds, adventures and favorite moments.</p></div>
-  <button class="community-add" id="community-open" aria-label="Create a community post" title="Create a post">+</button>
- </div>
- <div class="community-controls" style="justify-content:flex-end;margin:-10px 0 12px">
-  <button type="button" id="community-prev" aria-label="Previous posts">←</button><button type="button" id="community-next" aria-label="Next posts">→</button>
- </div>
- <div class="community-track" id="community-feed"><div class="community-empty">Loading community memories…</div></div>
+<section id="community">
+  <div class="eyebrow">THE SOLITARIANS COMMUNITY</div>
+  <div class="community-toolbar">
+    <div>
+      <h2 class="section-title">COMMUNITY MEMORIES</h2>
+      <p class="sub">Share your moments with the Solitarians players.</p>
+    </div>
+    <button class="community-add" id="community-open" type="button" aria-label="Create a post">+</button>
+  </div>
+  <div class="community-wrap">
+    <div class="community-track" id="community-track" aria-live="polite">
+      <div class="community-empty">No posts yet. Be the first to share a Minecraft moment!</div>
+    </div>
+  </div>
+  <p class="notice">Posts made here are saved only in this browser on this device. They are not shared with other visitors.</p>
 </section>
-<div class="community-modal" id="community-modal" role="dialog" aria-modal="true" aria-labelledby="community-dialog-title">
- <div class="community-dialog">
-  <div class="community-dialog-head"><h3 id="community-dialog-title">Create a post</h3><button type="button" class="community-close" id="community-close">✕</button></div>
-  <div class="community-field"><label for="community-username">MINECRAFT USERNAME</label><input id="community-username" maxlength="16" placeholder="Your in-game name"></div>
-  <div class="community-field"><label for="community-description">DESCRIPTION</label><textarea id="community-description" maxlength="1000" placeholder="Tell us about this moment…"></textarea></div>
-  <div class="community-field"><label for="community-photo">PICTURE · JPG / PNG / WEBP · MAX 3 MB</label><input id="community-photo" type="file" accept="image/jpeg,image/png,image/webp"><img id="community-preview" class="community-preview" alt="Selected image preview"></div>
-  <button type="button" class="join" id="community-publish" style="width:100%">PUBLISH POST</button>
-  <div class="community-message" id="community-message" role="status"></div>
- </div>
+
+<div class="community-modal" id="community-modal" role="dialog" aria-modal="true" aria-labelledby="community-form-title">
+  <form class="community-form" id="community-form">
+    <h3 id="community-form-title">CREATE A POST</h3>
+    <label for="community-username">MINECRAFT USERNAME</label>
+    <input id="community-username" maxlength="24" required placeholder="Your Minecraft username">
+    <label for="community-description">DESCRIPTION</label>
+    <textarea id="community-description" maxlength="240" required placeholder="What's happening?"></textarea>
+    <label for="community-picture">PICTURE</label>
+    <input id="community-picture" type="file" accept="image/png,image/jpeg,image/webp" required>
+    <div class="community-form-actions">
+      <button type="button" id="community-cancel">CANCEL</button>
+      <button class="publish" type="submit">PUBLISH</button>
+    </div>
+    <p class="community-note">Choose a Minecraft screenshot. Images are stored in this browser and may use its storage space.</p>
+  </form>
 </div>
 
 </main>
@@ -1097,68 +1097,121 @@ setInterval(refreshLeaderboards, 30000);
 refreshServerStatus();
 setInterval(refreshServerStatus, 60000);
 
-</script>
 
+/* COMMUNITY POSTS: browser-local storage only; no account or external service */
+(() => {
+  const STORAGE_KEY = "solitarians_community_posts_v1";
+  const track = document.getElementById("community-track");
+  const modal = document.getElementById("community-modal");
+  const form = document.getElementById("community-form");
+  const fileInput = document.getElementById("community-picture");
 
-<script>
-const communityFeed=document.getElementById('community-feed');
-const communityModal=document.getElementById('community-modal');
-const communityMessage=document.getElementById('community-message');
-const communitySay=text=>communityMessage.textContent=text;
-function communityOpen(open){communityModal.classList.toggle('open',open);if(open)document.getElementById('community-username').focus();}
-document.getElementById('community-open').addEventListener('click',()=>communityOpen(true));
-document.getElementById('community-close').addEventListener('click',()=>communityOpen(false));
-communityModal.addEventListener('click',e=>{if(e.target===communityModal)communityOpen(false);});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')communityOpen(false);});
-document.getElementById('community-prev').addEventListener('click',()=>communityFeed.scrollBy({left:-340,behavior:'smooth'}));
-document.getElementById('community-next').addEventListener('click',()=>communityFeed.scrollBy({left:340,behavior:'smooth'}));
-document.getElementById('community-photo').addEventListener('change',()=>{
- const file=document.getElementById('community-photo').files[0],preview=document.getElementById('community-preview');
- if(!file){preview.style.display='none';return;}
- if(file.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){communitySay('Choose a JPG, PNG or WebP image up to 3 MB.');document.getElementById('community-photo').value='';preview.style.display='none';return;}
- preview.src=URL.createObjectURL(file);preview.style.display='block';communitySay('');
-});
-function communityCard(post){
- const card=document.createElement('article');card.className='community-post';
- const img=document.createElement('img');img.loading='lazy';img.src=post.imageUrl;img.alt='Community post by '+post.username;
- const body=document.createElement('div');body.className='community-post-body';
- const name=document.createElement('div');name.className='community-post-name';name.textContent=post.username;
- const date=document.createElement('div');date.className='community-meta';date.textContent=new Date(post.createdAt).toLocaleDateString();
- const desc=document.createElement('div');desc.className='community-post-desc';desc.textContent=post.description;
- body.append(name,date,desc);card.append(img,body);return card;
-}
-async function communityLoad(){
- communityFeed.innerHTML='<div class="community-empty">Loading community memories…</div>';
- try{
-  const response=await fetch('/api/community',{cache:'no-store'});
-  if(!response.ok)throw new Error('Could not load posts');
-  const data=await response.json();
-  communityFeed.replaceChildren();
-  if(!data.posts?.length){communityFeed.innerHTML='<div class="community-empty">No posts yet. Tap ＋ and share the first memory!</div>';return;}
-  data.posts.forEach(post=>communityFeed.append(communityCard(post)));
- }catch(error){communityFeed.innerHTML='<div class="community-empty">Community is temporarily unavailable. Please try again later.</div>';}
-}
-document.getElementById('community-publish').addEventListener('click',async()=>{
- const username=document.getElementById('community-username').value.trim();
- const description=document.getElementById('community-description').value.trim();
- const file=document.getElementById('community-photo').files[0];
- if(!/^[A-Za-z0-9_]{3,16}$/.test(username)){communitySay('Username must be 3–16 letters, numbers or underscores.');return;}
- if(!description){communitySay('Please add a description.');return;}
- if(!file){communitySay('Please select a picture.');return;}
- if(file.size>3*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type)){communitySay('Choose a JPG, PNG or WebP image up to 3 MB.');return;}
- const button=document.getElementById('community-publish');button.disabled=true;communitySay('Publishing your post…');
- try{
-  const bytes=new Uint8Array(await file.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i++)binary+=String.fromCharCode(bytes[i]);
-  const imageBase64=btoa(binary);
-  const response=await fetch('/api/community',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,description,imageBase64,imageType:file.type})});
-  const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'Unable to publish your post.');
-  document.getElementById('community-username').value='';document.getElementById('community-description').value='';document.getElementById('community-photo').value='';document.getElementById('community-preview').style.display='none';
-  communityOpen(false);await communityLoad();
- }catch(error){communitySay(error.message||'Unable to publish. Please try again.');}
- finally{button.disabled=false;}
-});
-communityLoad();
+  function readPosts() {
+    try {
+      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(value) ? value : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function renderPosts() {
+    const posts = readPosts();
+    track.replaceChildren();
+    if (!posts.length) {
+      const empty = document.createElement("div");
+      empty.className = "community-empty";
+      empty.textContent = "No posts yet. Be the first to share a Minecraft moment!";
+      track.appendChild(empty);
+      return;
+    }
+
+    posts.slice().reverse().forEach(post => {
+      const card = document.createElement("article");
+      card.className = "community-post";
+
+      const image = document.createElement("img");
+      image.src = post.image;
+      image.alt = "Post by " + post.username;
+      image.loading = "lazy";
+
+      const body = document.createElement("div");
+      body.className = "community-post-body";
+
+      const name = document.createElement("div");
+      name.className = "community-post-name";
+      name.textContent = post.username;
+
+      const description = document.createElement("div");
+      description.className = "community-post-desc";
+      description.textContent = post.description;
+
+      body.append(name, description);
+      card.append(image, body);
+      track.appendChild(card);
+    });
+  }
+
+  function closeModal() {
+    modal.classList.remove("open");
+    form.reset();
+  }
+
+  document.getElementById("community-open").addEventListener("click", () => {
+    modal.classList.add("open");
+    document.getElementById("community-username").focus();
+  });
+  document.getElementById("community-cancel").addEventListener("click", closeModal);
+  modal.addEventListener("click", event => {
+    if (event.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeModal();
+  });
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const username = document.getElementById("community-username").value.trim();
+    const description = document.getElementById("community-description").value.trim();
+    const file = fileInput.files && fileInput.files[0];
+
+    if (!username || !description || !file) {
+      alert("Please complete all fields.");
+      return;
+    }
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      alert("Please choose a JPG, PNG, or WebP image.");
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      alert("Please choose an image smaller than 2 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const posts = readPosts();
+        posts.push({
+          username: username.slice(0, 24),
+          description: description.slice(0, 240),
+          image: reader.result,
+          createdAt: Date.now()
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        renderPosts();
+        closeModal();
+      } catch (error) {
+        alert("Browser storage is full. Try a smaller picture or remove some old posts.");
+      }
+    };
+    reader.onerror = () => alert("Unable to read that picture. Please try another one.");
+    reader.readAsDataURL(file);
+  });
+
+  renderPosts();
+})();
+
 </script>
 
 </body>
