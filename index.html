@@ -518,8 +518,22 @@ footer{
 .community-add{width:44px;height:44px;border:1px solid #c69aff66;border-radius:13px;background:linear-gradient(135deg,#8051d9,#c17bfa);color:#fff;font-size:27px;font-weight:500;box-shadow:0 8px 25px #8051d933}
 .community-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 18px;scrollbar-color:#8051d9 #ffffff12;scrollbar-width:thin}
 .community-post{flex:0 0 280px;max-width:82vw;overflow:hidden;scroll-snap-align:start;background:rgba(19,16,32,.9);border:1px solid #ffffff25;border-radius:16px}
-.community-post img{display:block;width:100%;height:175px;object-fit:cover;background:#ffffff0c}
+.community-post img{display:block;width:100%;height:175px;object-fit:cover;background:#ffffff0c;cursor:zoom-in}
 .community-post-body{padding:16px}
+.community-actions{display:flex;gap:9px;margin-top:14px}
+.community-action{border:1px solid #ffffff25;border-radius:9px;background:#ffffff0d;color:#eadfff;padding:8px 11px;font-size:11px;font-weight:800;cursor:pointer}
+.community-action:hover{background:#8051d933;border-color:#b58aff88}
+.community-replies{margin-top:13px;border-top:1px solid #ffffff18;padding-top:11px}
+.community-reply{font-size:11px;line-height:1.6;color:#cfc2dc;margin:7px 0;overflow-wrap:anywhere}
+.community-reply b{color:#e4caff}
+.community-reply-form{display:grid;gap:8px;margin-top:10px}
+.community-reply-form input,.community-reply-form textarea{width:100%;padding:9px;border:1px solid #ffffff25;border-radius:8px;background:#0e0a19;color:white;font:inherit;font-size:11px}
+.community-reply-form textarea{min-height:58px;resize:vertical}
+.community-reply-form button{justify-self:start;border:0;border-radius:8px;padding:8px 12px;background:#8051d9;color:white;font-size:11px;font-weight:800;cursor:pointer}
+.community-lightbox{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:#030208ed;cursor:zoom-out}
+.community-lightbox.open{display:flex}
+.community-lightbox img{max-width:min(1100px,95vw);max-height:90vh;object-fit:contain;border-radius:12px;box-shadow:0 20px 80px #000}
+.community-lightbox-close{position:absolute;top:18px;right:22px;border:1px solid #ffffff55;border-radius:50%;width:42px;height:42px;background:#211832;color:white;font-size:25px;cursor:pointer}
 .community-post-name{font-size:14px;font-weight:900;color:#e4caff;overflow-wrap:anywhere}
 .community-post-desc{font-size:12px;line-height:1.7;color:#e0d8e9;margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
 .community-empty{padding:28px;border:1px dashed #ffffff35;border-radius:15px;color:#cfc2dc;font-size:12px;text-align:center;min-width:100%}
@@ -1114,9 +1128,23 @@ setInterval(refreshServerStatus, 60000);
     }
   }
 
+  function savePosts(posts) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  }
+
+  function makeButton(label, className, handler) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = className || "community-action";
+    button.textContent = label;
+    button.addEventListener("click", handler);
+    return button;
+  }
+
   function renderPosts() {
     const posts = readPosts();
     track.replaceChildren();
+
     if (!posts.length) {
       const empty = document.createElement("div");
       empty.className = "community-empty";
@@ -1126,6 +1154,9 @@ setInterval(refreshServerStatus, 60000);
     }
 
     posts.slice().reverse().forEach(post => {
+      if (!Array.isArray(post.likes)) post.likes = [];
+      if (!Array.isArray(post.replies)) post.replies = [];
+
       const card = document.createElement("article");
       card.className = "community-post";
 
@@ -1133,6 +1164,8 @@ setInterval(refreshServerStatus, 60000);
       image.src = post.image;
       image.alt = "Post by " + post.username;
       image.loading = "lazy";
+      image.title = "Click to view image";
+      image.addEventListener("click", () => openImage(post.image, post.username));
 
       const body = document.createElement("div");
       body.className = "community-post-body";
@@ -1145,10 +1178,150 @@ setInterval(refreshServerStatus, 60000);
       description.className = "community-post-desc";
       description.textContent = post.description;
 
-      body.append(name, description);
+      const actions = document.createElement("div");
+      actions.className = "community-actions";
+
+      const likeButton = makeButton(
+        "♥ Like (" + post.likes.length + ")",
+        "community-action",
+        () => {
+          const username = (prompt("Enter your Minecraft username before liking this post:") || "").trim().slice(0, 24);
+          if (!username) {
+            alert("Username is required to like a post.");
+            return;
+          }
+
+          const currentPosts = readPosts();
+          const target = currentPosts.find(item => item.createdAt === post.createdAt && item.username === post.username);
+          if (!target) return;
+          if (!Array.isArray(target.likes)) target.likes = [];
+
+          const existingIndex = target.likes.findIndex(value => value.toLowerCase() === username.toLowerCase());
+          if (existingIndex >= 0) {
+            target.likes.splice(existingIndex, 1);
+          } else {
+            target.likes.push(username);
+          }
+
+          try {
+            savePosts(currentPosts);
+            renderPosts();
+          } catch (error) {
+            alert("Unable to save your like in this browser.");
+          }
+        }
+      );
+
+      const replyButton = makeButton("↩ Reply (" + post.replies.length + ")", "community-action", () => {
+        const replyForm = card.querySelector(".community-reply-form");
+        if (replyForm) {
+          replyForm.remove();
+          return;
+        }
+
+        const formEl = document.createElement("form");
+        formEl.className = "community-reply-form";
+
+        const usernameInput = document.createElement("input");
+        usernameInput.maxLength = 24;
+        usernameInput.required = true;
+        usernameInput.placeholder = "Your Minecraft username";
+        usernameInput.setAttribute("aria-label", "Minecraft username");
+
+        const messageInput = document.createElement("textarea");
+        messageInput.maxLength = 240;
+        messageInput.required = true;
+        messageInput.placeholder = "Write a reply...";
+        messageInput.setAttribute("aria-label", "Reply message");
+
+        const sendButton = document.createElement("button");
+        sendButton.type = "submit";
+        sendButton.textContent = "POST REPLY";
+
+        formEl.append(usernameInput, messageInput, sendButton);
+        actions.after(formEl);
+
+        formEl.addEventListener("submit", event => {
+          event.preventDefault();
+          const username = usernameInput.value.trim().slice(0, 24);
+          const message = messageInput.value.trim().slice(0, 240);
+          if (!username || !message) return;
+
+          const currentPosts = readPosts();
+          const target = currentPosts.find(item => item.createdAt === post.createdAt && item.username === post.username);
+          if (!target) return;
+          if (!Array.isArray(target.replies)) target.replies = [];
+          target.replies.push({ username, message, createdAt: Date.now() });
+
+          try {
+            savePosts(currentPosts);
+            renderPosts();
+          } catch (error) {
+            alert("Unable to save your reply in this browser.");
+          }
+        });
+        usernameInput.focus();
+      });
+
+      actions.append(likeButton, replyButton);
+
+      const replies = document.createElement("div");
+      replies.className = "community-replies";
+      if (post.replies.length) {
+        post.replies.forEach(reply => {
+          const line = document.createElement("div");
+          line.className = "community-reply";
+          const author = document.createElement("b");
+          author.textContent = reply.username + ": ";
+          const message = document.createElement("span");
+          message.textContent = reply.message;
+          line.append(author, message);
+          replies.appendChild(line);
+        });
+      } else {
+        const none = document.createElement("div");
+        none.className = "community-note";
+        none.textContent = "No replies yet.";
+        replies.appendChild(none);
+      }
+
+      body.append(name, description, actions, replies);
       card.append(image, body);
       track.appendChild(card);
     });
+  }
+
+  let lightbox;
+  function openImage(src, username) {
+    if (!lightbox) {
+      lightbox = document.createElement("div");
+      lightbox.className = "community-lightbox";
+      lightbox.setAttribute("role", "dialog");
+      lightbox.setAttribute("aria-modal", "true");
+
+      const close = document.createElement("button");
+      close.type = "button";
+      close.className = "community-lightbox-close";
+      close.textContent = "×";
+      close.setAttribute("aria-label", "Close image");
+      close.addEventListener("click", closeImage);
+
+      const fullImage = document.createElement("img");
+      fullImage.alt = "Community post image";
+      lightbox.append(close, fullImage);
+      lightbox.addEventListener("click", event => {
+        if (event.target === lightbox) closeImage();
+      });
+      document.body.appendChild(lightbox);
+      lightbox.fullImage = fullImage;
+    }
+    lightbox.fullImage.src = src;
+    lightbox.fullImage.alt = "Community post image by " + username;
+    lightbox.classList.add("open");
+  }
+
+  function closeImage() {
+    if (lightbox) lightbox.classList.remove("open");
   }
 
   function closeModal() {
@@ -1165,7 +1338,10 @@ setInterval(refreshServerStatus, 60000);
     if (event.target === modal) closeModal();
   });
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeModal();
+    if (event.key === "Escape") {
+      closeModal();
+      closeImage();
+    }
   });
 
   form.addEventListener("submit", event => {
@@ -1195,9 +1371,11 @@ setInterval(refreshServerStatus, 60000);
           username: username.slice(0, 24),
           description: description.slice(0, 240),
           image: reader.result,
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          likes: [],
+          replies: []
         });
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+        savePosts(posts);
         renderPosts();
         closeModal();
       } catch (error) {
@@ -1210,7 +1388,6 @@ setInterval(refreshServerStatus, 60000);
 
   renderPosts();
 })();
-
 </script>
 
 </body>
