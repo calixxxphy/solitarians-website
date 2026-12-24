@@ -67,21 +67,26 @@ function showUser(user){
 }
 async function loadFeed(){
  if(!supabase){$('feed').innerHTML='<div class="empty">Add your Supabase publishable key in this file to activate the portal.</div>';return;}
- const {data,error}=await supabase.from('memories').select('id,author_id,image_path,caption,created_at,profiles(display_name,minecraft_username)').order('created_at',{ascending:false}).limit(50);
+ const {data,error}=await supabase.from('memories').select('id,author_id,image_path,caption,created_at').order('created_at',{ascending:false}).limit(50);
  if(error){$('feed').innerHTML='<div class="empty">Could not load memories: '+escapeHtml(error.message)+'</div>';return;}
  if(!data?.length){$('feed').innerHTML='<div class="empty">No memories yet. Be the first to share one!</div>';return;}
- const {data:{publicUrl}}=supabase.storage.from('memories').getPublicUrl;
+ const authorIds=[...new Set(data.map(p=>p.author_id))];
+ const {data:profiles}=await supabase.from('profiles').select('id,display_name,minecraft_username').in('id',authorIds);
+ const profileMap=new Map((profiles||[]).map(p=>[p.id,p]));
  $('feed').innerHTML='';
  for(const post of data){
   const {data:img}=supabase.storage.from('memories').getPublicUrl(post.image_path);
-  const name=post.profiles?.minecraft_username||post.profiles?.display_name||'SOLITARIANS Player';
+  const profile=profileMap.get(post.author_id); const name=profile?.minecraft_username||profile?.display_name||'SOLITARIANS Player';
   const card=document.createElement('article');card.className='post';
   card.innerHTML='<div class="posthead"><strong>'+escapeHtml(name)+'</strong><span>'+new Date(post.created_at).toLocaleString()+'</span></div><img loading="lazy" src="'+escapeHtml(img.publicUrl)+'" alt="Community memory"><div class="postbody"><p>'+escapeHtml(post.caption)+'</p><div class="actions"><button class="btn secondary like" data-id="'+post.id+'">♡ Like</button><span class="small likes" id="likes-'+post.id+'"></span></div></div><div class="comments" id="comments-'+post.id+'"><div class="small">Loading comments…</div></div><div class="comments"><input aria-label="Comment" placeholder="Sign in to comment" disabled style="width:100%;padding:10px;border-radius:8px;background:#0d0a16;color:white;border:1px solid #ffffff25"></div>';
   $('feed').append(card);
   const {count}=await supabase.from('memory_likes').select('*',{count:'exact',head:true}).eq('memory_id',post.id);
   $('likes-'+post.id).textContent=(count||0)+' likes';
-  const {data:comments}=await supabase.from('memory_comments').select('body,created_at,profiles(display_name,minecraft_username)').eq('memory_id',post.id).order('created_at').limit(20);
-  $('comments-'+post.id).innerHTML=(comments||[]).map(c=>'<div class="comment"><strong>'+escapeHtml(c.profiles?.minecraft_username||c.profiles?.display_name||'Player')+':</strong> '+escapeHtml(c.body)+'</div>').join('')||'<div class="small">No comments yet.</div>';
+  const {data:comments}=await supabase.from('memory_comments').select('body,created_at,user_id').eq('memory_id',post.id).order('created_at').limit(20);
+  const commentIds=[...new Set((comments||[]).map(c=>c.user_id))];
+  const {data:commentProfiles}=commentIds.length?await supabase.from('profiles').select('id,display_name,minecraft_username').in('id',commentIds):{data:[]};
+  const commentMap=new Map((commentProfiles||[]).map(p=>[p.id,p]));
+  $('comments-'+post.id).innerHTML=(comments||[]).map(c=>{const p=commentMap.get(c.user_id);return '<div class="comment"><strong>'+escapeHtml(p?.minecraft_username||p?.display_name||'Player')+':</strong> '+escapeHtml(c.body)+'</div>';}).join('')||'<div class="small">No comments yet.</div>';
   card.querySelector('.like').addEventListener('click',()=>like(post.id));
  }
 }
