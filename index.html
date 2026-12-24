@@ -811,7 +811,7 @@ footer{
       <div class="community-empty">No posts yet. Be the first to share a Minecraft moment!</div>
     </div>
   </div>
-  <p class="notice">Posts made here are saved only in this browser on this device. They are not shared with other visitors.</p>
+  <p class="notice" id="community-status">Connecting to the SOLITARIANS Community...</p>
 </section>
 
 <div class="community-modal" id="community-modal" role="dialog" aria-modal="true" aria-labelledby="community-form-title">
@@ -827,7 +827,7 @@ footer{
       <button type="button" id="community-cancel">CANCEL</button>
       <button class="publish" type="submit">PUBLISH</button>
     </div>
-    <p class="community-note">Choose a Minecraft screenshot. Images are stored in this browser and may use its storage space.</p>
+    <p class="community-note">Your post will be visible to everyone. JPG, PNG, or WebP images up to 30 MB.</p>
   </form>
 </div>
 
@@ -839,6 +839,7 @@ footer{
  <div>© 2026 SOLITARIANS</div>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 const SERVER = {
@@ -1111,25 +1112,43 @@ refreshServerStatus();
 setInterval(refreshServerStatus, 60000);
 
 
-/* COMMUNITY POSTS: browser-local storage only; no account or external service */
-(() => {
-  const STORAGE_KEY = "solitarians_community_posts_v1";
+/* SOLITARIANS COMMUNITY: shared Supabase posts, likes, and replies */
+(async () => {
+  const SUPABASE_URL = "https://jusbgogqwcxcnehexkhe.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_j8R7JtNbCp0z6BW2PQM35g_YiKHkI3j";
+  const BUCKET = "memories";
+  const MAX_IMAGE_SIZE = 30 * 1024 * 1024;
+
   const track = document.getElementById("community-track");
   const modal = document.getElementById("community-modal");
   const form = document.getElementById("community-form");
   const fileInput = document.getElementById("community-picture");
+  const statusLine = document.getElementById("community-status");
+  const publishButton = form.querySelector(".publish");
+  const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  let currentUser = null;
+  let lightbox = null;
 
-  function readPosts() {
-    try {
-      const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return Array.isArray(value) ? value : [];
-    } catch (error) {
-      return [];
-    }
+  function setStatus(message) {
+    statusLine.textContent = message;
   }
 
-  function savePosts(posts) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  function validUsername(value) {
+    return /^[A-Za-z0-9_]{3,16}$/.test(value);
+  }
+
+  async function ensureAnonymousSession() {
+    const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError) throw sessionError;
+    if (sessionData.session?.user) {
+      currentUser = sessionData.session.user;
+      return currentUser;
+    }
+    const { data, error } = await supabase.auth.signInAnonymously();
+    if (error) throw error;
+    currentUser = data.user;
+    if (!currentUser) throw new Error("Could not create a community session.");
+    return currentUser;
   }
 
   function makeButton(label, className, handler) {
@@ -1141,176 +1160,23 @@ setInterval(refreshServerStatus, 60000);
     return button;
   }
 
-  function renderPosts() {
-    const posts = readPosts();
-    track.replaceChildren();
-
-    if (!posts.length) {
-      const empty = document.createElement("div");
-      empty.className = "community-empty";
-      empty.textContent = "No posts yet. Be the first to share a Minecraft moment!";
-      track.appendChild(empty);
-      return;
-    }
-
-    posts.slice().reverse().forEach(post => {
-      if (!Array.isArray(post.likes)) post.likes = [];
-      if (!Array.isArray(post.replies)) post.replies = [];
-
-      const card = document.createElement("article");
-      card.className = "community-post";
-
-      const image = document.createElement("img");
-      image.src = post.image;
-      image.alt = "Post by " + post.username;
-      image.loading = "lazy";
-      image.title = "Click to view image";
-      image.addEventListener("click", () => openImage(post.image, post.username));
-
-      const body = document.createElement("div");
-      body.className = "community-post-body";
-
-      const name = document.createElement("div");
-      name.className = "community-post-name";
-      name.textContent = post.username;
-
-      const description = document.createElement("div");
-      description.className = "community-post-desc";
-      description.textContent = post.description;
-
-      const actions = document.createElement("div");
-      actions.className = "community-actions";
-
-      const likeButton = makeButton(
-        "♥ Like (" + post.likes.length + ")",
-        "community-action",
-        () => {
-          const username = (prompt("Enter your Minecraft username before liking this post:") || "").trim().slice(0, 24);
-          if (!username) {
-            alert("Username is required to like a post.");
-            return;
-          }
-
-          const currentPosts = readPosts();
-          const target = currentPosts.find(item => item.createdAt === post.createdAt && item.username === post.username);
-          if (!target) return;
-          if (!Array.isArray(target.likes)) target.likes = [];
-
-          const existingIndex = target.likes.findIndex(value => value.toLowerCase() === username.toLowerCase());
-          if (existingIndex >= 0) {
-            target.likes.splice(existingIndex, 1);
-          } else {
-            target.likes.push(username);
-          }
-
-          try {
-            savePosts(currentPosts);
-            renderPosts();
-          } catch (error) {
-            alert("Unable to save your like in this browser.");
-          }
-        }
-      );
-
-      const replyButton = makeButton("↩ Reply (" + post.replies.length + ")", "community-action", () => {
-        const replyForm = card.querySelector(".community-reply-form");
-        if (replyForm) {
-          replyForm.remove();
-          return;
-        }
-
-        const formEl = document.createElement("form");
-        formEl.className = "community-reply-form";
-
-        const usernameInput = document.createElement("input");
-        usernameInput.maxLength = 24;
-        usernameInput.required = true;
-        usernameInput.placeholder = "Your Minecraft username";
-        usernameInput.setAttribute("aria-label", "Minecraft username");
-
-        const messageInput = document.createElement("textarea");
-        messageInput.maxLength = 240;
-        messageInput.required = true;
-        messageInput.placeholder = "Write a reply...";
-        messageInput.setAttribute("aria-label", "Reply message");
-
-        const sendButton = document.createElement("button");
-        sendButton.type = "submit";
-        sendButton.textContent = "POST REPLY";
-
-        formEl.append(usernameInput, messageInput, sendButton);
-        actions.after(formEl);
-
-        formEl.addEventListener("submit", event => {
-          event.preventDefault();
-          const username = usernameInput.value.trim().slice(0, 24);
-          const message = messageInput.value.trim().slice(0, 240);
-          if (!username || !message) return;
-
-          const currentPosts = readPosts();
-          const target = currentPosts.find(item => item.createdAt === post.createdAt && item.username === post.username);
-          if (!target) return;
-          if (!Array.isArray(target.replies)) target.replies = [];
-          target.replies.push({ username, message, createdAt: Date.now() });
-
-          try {
-            savePosts(currentPosts);
-            renderPosts();
-          } catch (error) {
-            alert("Unable to save your reply in this browser.");
-          }
-        });
-        usernameInput.focus();
-      });
-
-      actions.append(likeButton, replyButton);
-
-      const replies = document.createElement("div");
-      replies.className = "community-replies";
-      if (post.replies.length) {
-        post.replies.forEach(reply => {
-          const line = document.createElement("div");
-          line.className = "community-reply";
-          const author = document.createElement("b");
-          author.textContent = reply.username + ": ";
-          const message = document.createElement("span");
-          message.textContent = reply.message;
-          line.append(author, message);
-          replies.appendChild(line);
-        });
-      } else {
-        const none = document.createElement("div");
-        none.className = "community-note";
-        none.textContent = "No replies yet.";
-        replies.appendChild(none);
-      }
-
-      body.append(name, description, actions, replies);
-      card.append(image, body);
-      track.appendChild(card);
-    });
-  }
-
-  let lightbox;
   function openImage(src, username) {
     if (!lightbox) {
       lightbox = document.createElement("div");
       lightbox.className = "community-lightbox";
       lightbox.setAttribute("role", "dialog");
       lightbox.setAttribute("aria-modal", "true");
-
       const close = document.createElement("button");
       close.type = "button";
       close.className = "community-lightbox-close";
       close.textContent = "×";
       close.setAttribute("aria-label", "Close image");
-      close.addEventListener("click", closeImage);
-
+      close.addEventListener("click", () => lightbox.classList.remove("open"));
       const fullImage = document.createElement("img");
       fullImage.alt = "Community post image";
       lightbox.append(close, fullImage);
       lightbox.addEventListener("click", event => {
-        if (event.target === lightbox) closeImage();
+        if (event.target === lightbox) lightbox.classList.remove("open");
       });
       document.body.appendChild(lightbox);
       lightbox.fullImage = fullImage;
@@ -1320,8 +1186,153 @@ setInterval(refreshServerStatus, 60000);
     lightbox.classList.add("open");
   }
 
-  function closeImage() {
-    if (lightbox) lightbox.classList.remove("open");
+  async function fetchCommunityData() {
+    const [postsResult, likesResult, commentsResult] = await Promise.all([
+      supabase.from("memories").select("id,author_id,image_path,caption,username,created_at").order("created_at", { ascending: false }),
+      supabase.from("memory_likes").select("memory_id,user_id"),
+      supabase.from("memory_comments").select("id,memory_id,author_id,username,body,created_at").order("created_at", { ascending: true })
+    ]);
+    if (postsResult.error) throw postsResult.error;
+    if (likesResult.error) throw likesResult.error;
+    if (commentsResult.error) throw commentsResult.error;
+
+    const likesByPost = new Map();
+    for (const like of (likesResult.data || [])) {
+      if (!likesByPost.has(like.memory_id)) likesByPost.set(like.memory_id, []);
+      likesByPost.get(like.memory_id).push(like);
+    }
+    const commentsByPost = new Map();
+    for (const comment of (commentsResult.data || [])) {
+      if (!commentsByPost.has(comment.memory_id)) commentsByPost.set(comment.memory_id, []);
+      commentsByPost.get(comment.memory_id).push(comment);
+    }
+    return (postsResult.data || []).map(post => {
+      const { data } = supabase.storage.from(BUCKET).getPublicUrl(post.image_path);
+      return {
+        ...post,
+        imageUrl: data.publicUrl,
+        likes: likesByPost.get(post.id) || [],
+        replies: commentsByPost.get(post.id) || []
+      };
+    });
+  }
+
+  async function renderPosts() {
+    try {
+      const posts = await fetchCommunityData();
+      track.replaceChildren();
+      if (!posts.length) {
+        const empty = document.createElement("div");
+        empty.className = "community-empty";
+        empty.textContent = "No posts yet. Be the first to share a Minecraft moment!";
+        track.appendChild(empty);
+      }
+
+      for (const post of posts) {
+        const card = document.createElement("article");
+        card.className = "community-post";
+        const image = document.createElement("img");
+        image.src = post.imageUrl;
+        image.alt = "Post by " + (post.username || "Solitarians player");
+        image.loading = "lazy";
+        image.addEventListener("click", () => openImage(post.imageUrl, post.username || "Solitarians player"));
+
+        const body = document.createElement("div");
+        body.className = "community-post-body";
+        const name = document.createElement("div");
+        name.className = "community-post-name";
+        name.textContent = post.username || "Solitarians Player";
+        const description = document.createElement("div");
+        description.className = "community-post-desc";
+        description.textContent = post.caption || "";
+
+        const actions = document.createElement("div");
+        actions.className = "community-actions";
+        const likedByMe = post.likes.some(like => like.user_id === currentUser.id);
+        const likeButton = makeButton((likedByMe ? "♥ Liked (" : "♥ Like (") + post.likes.length + ")", "community-action", async () => {
+          const username = (prompt("Enter your Minecraft username before liking this post:") || "").trim();
+          if (!validUsername(username)) {
+            alert("Enter a valid Minecraft username (3–16 letters, numbers, or underscores).");
+            return;
+          }
+          likeButton.disabled = true;
+          const result = likedByMe
+            ? await supabase.from("memory_likes").delete().eq("memory_id", post.id).eq("user_id", currentUser.id)
+            : await supabase.from("memory_likes").upsert({ memory_id: post.id, user_id: currentUser.id }, { onConflict: "memory_id,user_id" });
+          if (result.error) alert("Could not update like: " + result.error.message);
+          await renderPosts();
+        });
+
+        const replyButton = makeButton("↩ Reply (" + post.replies.length + ")", "community-action", () => {
+          const existing = card.querySelector(".community-reply-form");
+          if (existing) { existing.remove(); return; }
+          const replyForm = document.createElement("form");
+          replyForm.className = "community-reply-form";
+          const usernameInput = document.createElement("input");
+          usernameInput.maxLength = 16;
+          usernameInput.required = true;
+          usernameInput.placeholder = "Minecraft username";
+          usernameInput.setAttribute("aria-label", "Minecraft username");
+          const messageInput = document.createElement("textarea");
+          messageInput.maxLength = 240;
+          messageInput.required = true;
+          messageInput.placeholder = "Write a reply...";
+          messageInput.setAttribute("aria-label", "Reply message");
+          const sendButton = document.createElement("button");
+          sendButton.type = "submit";
+          sendButton.textContent = "POST REPLY";
+          replyForm.append(usernameInput, messageInput, sendButton);
+          actions.after(replyForm);
+          replyForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            const username = usernameInput.value.trim();
+            const message = messageInput.value.trim();
+            if (!validUsername(username) || !message) {
+              alert("Enter a valid Minecraft username and a reply.");
+              return;
+            }
+            sendButton.disabled = true;
+            const { error } = await supabase.from("memory_comments").insert({
+              memory_id: post.id,
+              author_id: currentUser.id,
+              username,
+              body: message
+            });
+            if (error) alert("Could not post reply: " + error.message);
+            await renderPosts();
+          });
+          usernameInput.focus();
+        });
+        actions.append(likeButton, replyButton);
+
+        const replies = document.createElement("div");
+        replies.className = "community-replies";
+        if (post.replies.length) {
+          for (const reply of post.replies) {
+            const line = document.createElement("div");
+            line.className = "community-reply";
+            const author = document.createElement("b");
+            author.textContent = (reply.username || "Player") + ": ";
+            const message = document.createElement("span");
+            message.textContent = reply.body || "";
+            line.append(author, message);
+            replies.appendChild(line);
+          }
+        } else {
+          const none = document.createElement("div");
+          none.className = "community-note";
+          none.textContent = "No replies yet.";
+          replies.appendChild(none);
+        }
+        body.append(name, description, actions, replies);
+        card.append(image, body);
+        track.appendChild(card);
+      }
+      setStatus("Community is live. Posts, likes, and replies are shared with all visitors.");
+    } catch (error) {
+      console.error("Solitarians Community load failed:", error);
+      setStatus("Community connection error: " + (error.message || "Please check Supabase settings."));
+    }
   }
 
   function closeModal() {
@@ -1334,59 +1345,79 @@ setInterval(refreshServerStatus, 60000);
     document.getElementById("community-username").focus();
   });
   document.getElementById("community-cancel").addEventListener("click", closeModal);
-  modal.addEventListener("click", event => {
-    if (event.target === modal) closeModal();
-  });
+  modal.addEventListener("click", event => { if (event.target === modal) closeModal(); });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeModal();
-      closeImage();
+      if (lightbox) lightbox.classList.remove("open");
     }
   });
 
-  form.addEventListener("submit", event => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     const username = document.getElementById("community-username").value.trim();
     const description = document.getElementById("community-description").value.trim();
     const file = fileInput.files && fileInput.files[0];
-
-    if (!username || !description || !file) {
-      alert("Please complete all fields.");
+    if (!validUsername(username)) {
+      alert("Enter a valid Minecraft username (3–16 letters, numbers, or underscores).");
+      return;
+    }
+    if (!description || !file) {
+      alert("Please complete the description and choose a picture.");
       return;
     }
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
       alert("Please choose a JPG, PNG, or WebP image.");
       return;
     }
-    if (file.size > 30 * 1024 * 1024) {
+    if (file.size > MAX_IMAGE_SIZE) {
       alert("Please choose an image smaller than 30 MB.");
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        const posts = readPosts();
-        posts.push({
-          username: username.slice(0, 24),
-          description: description.slice(0, 240),
-          image: reader.result,
-          createdAt: Date.now(),
-          likes: [],
-          replies: []
-        });
-        savePosts(posts);
-        renderPosts();
-        closeModal();
-      } catch (error) {
-        alert("Browser storage is full. Try a smaller picture or remove some old posts.");
+    publishButton.disabled = true;
+    publishButton.textContent = "UPLOADING...";
+    setStatus("Uploading your post...");
+    try {
+      const extension = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+      const path = currentUser.id + "/" + crypto.randomUUID() + "." + extension;
+      const { error: uploadError } = await supabase.storage.from(BUCKET).upload(path, file, {
+        cacheControl: "3600",
+        contentType: file.type,
+        upsert: false
+      });
+      if (uploadError) throw uploadError;
+
+      const { error: insertError } = await supabase.from("memories").insert({
+        author_id: currentUser.id,
+        image_path: path,
+        caption: description.slice(0, 240),
+        username: username
+      });
+      if (insertError) {
+        await supabase.storage.from(BUCKET).remove([path]);
+        throw insertError;
       }
-    };
-    reader.onerror = () => alert("Unable to read that picture. Please try another one.");
-    reader.readAsDataURL(file);
+      closeModal();
+      await renderPosts();
+    } catch (error) {
+      console.error("Community post failed:", error);
+      alert("Unable to publish: " + (error.message || "Check your database and storage settings."));
+      setStatus("Unable to publish. Check Supabase settings and try again.");
+    } finally {
+      publishButton.disabled = false;
+      publishButton.textContent = "PUBLISH";
+    }
   });
 
-  renderPosts();
+  try {
+    await ensureAnonymousSession();
+    await renderPosts();
+    setInterval(renderPosts, 20000);
+  } catch (error) {
+    console.error("Solitarians anonymous sign-in failed:", error);
+    setStatus("Anonymous sign-in is not ready: " + (error.message || "Enable Anonymous Sign-Ins in Supabase Auth."));
+  }
 })();
 </script>
 
