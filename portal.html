@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090711">
+<title>Player Portal | SOLITARIANS</title>
+<style>
+:root{color-scheme:dark;--bg:#090711;--panel:#171225;--line:#ffffff20;--purple:#a879ff;--pink:#e69bfa;--muted:#c9bdd8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#291744 0,transparent 55%),var(--bg);color:#fff;font:15px Inter,system-ui,Arial,sans-serif;min-height:100vh}
+a{color:#d8baff;text-decoration:none}button,input,textarea{font:inherit}nav{padding:18px 7%;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;background:#090711c9;position:sticky;top:0;backdrop-filter:blur(14px)}
+.brand{font-weight:900;letter-spacing:2px}.brand span{color:#d4aaff}.wrap{width:min(1050px,90%);margin:48px auto}.eyebrow{font-size:11px;letter-spacing:3px;color:#d5baff;font-weight:800}.heading{font-size:clamp(32px,6vw,54px);margin:12px 0}.muted{color:var(--muted);line-height:1.7}.grid{display:grid;grid-template-columns: minmax(260px,360px) 1fr;gap:22px;align-items:start}.panel{background:#171225eF;border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 18px 60px #0005}.panel h2{margin:0 0 16px;font-size:19px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#d8c9e8}.field input,.field textarea{width:100%;background:#0d0a16;border:1px solid #ffffff28;border-radius:9px;padding:12px;color:white;outline:none}.field input:focus,.field textarea:focus{border-color:var(--purple)}.btn{border:0;border-radius:9px;padding:12px 16px;background:linear-gradient(110deg,#8051d9,#c17bfa);color:white;font-weight:800;cursor:pointer}.btn.secondary{background:#ffffff12;border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:not-allowed}.actions{display:flex;gap:9px;flex-wrap:wrap}.notice{font-size:12px;color:#d7c7e8;min-height:20px;margin-top:12px}.hidden{display:none!important}.feed{display:grid;gap:16px}.post{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:#171225}.posthead,.postbody{padding:15px 17px}.posthead{display:flex;justify-content:space-between;gap:10px;color:#d8c8e8;font-size:12px}.post img{width:100%;max-height:520px;object-fit:cover;display:block;background:#0d0a16}.postbody p{white-space:pre-wrap;line-height:1.6}.comments{border-top:1px solid var(--line);padding:12px 17px}.comment{font-size:12px;color:#d9cce8;padding:6px 0}.small{font-size:11px;color:#ad9fbd}.empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{margin:30px auto}nav{padding:16px 5%}}
+</style>
+</head>
+<body>
+<nav><a class="brand" href="/">SOLI<span>TARIANS</span></a><a href="/">Back to website</a></nav>
+<main class="wrap">
+<div class="eyebrow">YOUR WORLD. YOUR LEGACY.</div>
+<h1 class="heading">PLAYER PORTAL</h1>
+<p class="muted">Sign in, connect your Minecraft identity, and share your moments with the SOLITARIANS community.</p>
+<div class="grid">
+<section class="panel" id="auth-panel">
+<h2>Welcome, player</h2>
+<p class="muted" id="auth-description">Create an account or sign in to continue.</p>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div>
+<div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></div>
+<div class="actions"><button class="btn" id="signup">Create account</button><button class="btn secondary" id="login">Sign in</button></div>
+<div class="notice" id="auth-message" role="status"></div>
+</section>
+<section class="panel hidden" id="member-panel">
+<div class="actions" style="justify-content:space-between;align-items:center"><h2 id="member-title">Your account</h2><button class="btn secondary" id="logout">Sign out</button></div>
+<p class="muted" id="member-email"></p>
+<h2>Link your Minecraft account</h2>
+<p class="muted">Minecraft linking will be enabled after the secure Paper plugin endpoint is installed. Never enter your AuthMe/server password here.</p>
+<div class="notice" id="link-message">Account linking is not active yet.</div>
+</section>
+<section class="panel hidden" id="composer-panel">
+<h2>Share a memory</h2>
+<div class="field"><label for="photo">Photo (JPG, PNG or WebP; max 5 MB)</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></div>
+<div class="field"><label for="caption">Caption</label><textarea id="caption" rows="3" maxlength="1000" placeholder="A moment worth remembering..."></textarea></div>
+<button class="btn" id="publish">Publish memory</button>
+<div class="notice" id="post-message" role="status"></div>
+</section>
+</div>
+<section style="margin-top:30px">
+<div class="actions" style="justify-content:space-between;align-items:end"><div><div class="eyebrow">COMMUNITY</div><h2 style="font-size:27px;margin:8px 0">SOLITARIANS MEMORIES</h2></div><span class="small">Public feed</span></div>
+<div class="feed" id="feed"><div class="empty">Loading memories…</div></div>
+</section>
+</main>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://jusbgogqwcxcnehexkhe.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE';
+const $ = id => document.getElementById(id);
+const configured = SUPABASE_PUBLISHABLE_KEY.startsWith('sb_publishable_') && SUPABASE_PUBLISHABLE_KEY !== 'PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE';
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+let currentUser = null;
+const message = (id,text) => $(id).textContent = text;
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showUser(user){
+ currentUser=user;
+ $('auth-panel').classList.toggle('hidden',!!user);
+ $('member-panel').classList.toggle('hidden',!user);
+ $('composer-panel').classList.toggle('hidden',!user);
+ if(user){$('member-email').textContent=user.email||'Signed in';$('member-title').textContent='Your account';}
+}
+async function loadFeed(){
+ if(!supabase){$('feed').innerHTML='<div class="empty">Add your Supabase publishable key in this file to activate the portal.</div>';return;}
+ const {data,error}=await supabase.from('memories').select('id,author_id,image_path,caption,created_at,profiles(display_name,minecraft_username)').order('created_at',{ascending:false}).limit(50);
+ if(error){$('feed').innerHTML='<div class="empty">Could not load memories: '+escapeHtml(error.message)+'</div>';return;}
+ if(!data?.length){$('feed').innerHTML='<div class="empty">No memories yet. Be the first to share one!</div>';return;}
+ const {data:{publicUrl}}=supabase.storage.from('memories').getPublicUrl;
+ $('feed').innerHTML='';
+ for(const post of data){
+  const {data:img}=supabase.storage.from('memories').getPublicUrl(post.image_path);
+  const name=post.profiles?.minecraft_username||post.profiles?.display_name||'SOLITARIANS Player';
+  const card=document.createElement('article');card.className='post';
+  card.innerHTML='<div class="posthead"><strong>'+escapeHtml(name)+'</strong><span>'+new Date(post.created_at).toLocaleString()+'</span></div><img loading="lazy" src="'+escapeHtml(img.publicUrl)+'" alt="Community memory"><div class="postbody"><p>'+escapeHtml(post.caption)+'</p><div class="actions"><button class="btn secondary like" data-id="'+post.id+'">♡ Like</button><span class="small likes" id="likes-'+post.id+'"></span></div></div><div class="comments" id="comments-'+post.id+'"><div class="small">Loading comments…</div></div><div class="comments"><input aria-label="Comment" placeholder="Sign in to comment" disabled style="width:100%;padding:10px;border-radius:8px;background:#0d0a16;color:white;border:1px solid #ffffff25"></div>';
+  $('feed').append(card);
+  const {count}=await supabase.from('memory_likes').select('*',{count:'exact',head:true}).eq('memory_id',post.id);
+  $('likes-'+post.id).textContent=(count||0)+' likes';
+  const {data:comments}=await supabase.from('memory_comments').select('body,created_at,profiles(display_name,minecraft_username)').eq('memory_id',post.id).order('created_at').limit(20);
+  $('comments-'+post.id).innerHTML=(comments||[]).map(c=>'<div class="comment"><strong>'+escapeHtml(c.profiles?.minecraft_username||c.profiles?.display_name||'Player')+':</strong> '+escapeHtml(c.body)+'</div>').join('')||'<div class="small">No comments yet.</div>';
+  card.querySelector('.like').addEventListener('click',()=>like(post.id));
+ }
+}
+async function like(id){
+ if(!currentUser){alert('Sign in to like memories.');return;}
+ const {error}=await supabase.from('memory_likes').insert({memory_id:id,user_id:currentUser.id});
+ if(error && error.code!=='23505') alert(error.message);
+ await loadFeed();
+}
+$('signup').addEventListener('click',async()=>{
+ if(!supabase){message('auth-message','Add the Supabase publishable key first.');return;}
+ const email=$('email').value.trim(),password=$('password').value;
+ if(password.length<8){message('auth-message','Use a password with at least 8 characters.');return;}
+ const {error}=await supabase.auth.signUp({email,password});
+ message('auth-message',error?error.message:'Check your email to confirm your account, then sign in.');
+});
+$('login').addEventListener('click',async()=>{
+ if(!supabase){message('auth-message','Add the Supabase publishable key first.');return;}
+ const {data,error}=await supabase.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});
+ message('auth-message',error?error.message:'Signed in successfully.');
+ if(data.user)showUser(data.user);
+});
+$('logout').addEventListener('click',async()=>{await supabase.auth.signOut();showUser(null);});
+$('publish').addEventListener('click',async()=>{
+ const file=$('photo').files[0],caption=$('caption').value.trim();
+ if(!currentUser||!file)return message('post-message','Sign in and choose a photo first.');
+ if(file.size>5*1024*1024)return message('post-message','Photo must be 5 MB or smaller.');
+ if(!['image/jpeg','image/png','image/webp'].includes(file.type))return message('post-message','Only JPG, PNG and WebP images are allowed.');
+ const path=currentUser.id+'/'+crypto.randomUUID()+'.'+({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]);
+ message('post-message','Uploading…');
+ const upload=await supabase.storage.from('memories').upload(path,file,{contentType:file.type,upsert:false});
+ if(upload.error)return message('post-message',upload.error.message);
+ const post=await supabase.from('memories').insert({author_id:currentUser.id,image_path:path,caption}).select().single();
+ if(post.error){message('post-message',post.error.message);return;}
+ $('photo').value='';$('caption').value='';message('post-message','Memory published!');await loadFeed();
+});
+if(supabase){
+ const {data:{session}}=await supabase.auth.getSession();showUser(session?.user||null);
+ supabase.auth.onAuthStateChange((_event,session)=>showUser(session?.user||null));
+}else{showUser(null);}
+loadFeed();
+</script>
+</body>
+</html>
